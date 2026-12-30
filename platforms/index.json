@@ -3,6 +3,31 @@
   "repository": "AIU-FM/Player-embed-codes-collab",
   "platforms": [
     {
+      "slug": "flowmusic",
+      "name": "Google Flow Music",
+      "category": "ai-music",
+      "domains": [
+        "flowmusic.app"
+      ],
+      "definitionPath": "platforms/flowmusic/platform.json",
+      "readmePath": "platforms/flowmusic/README.md",
+      "methods": [
+        {
+          "id": "official-iframe-song",
+          "label": "Google Flow Music song player",
+          "support": "official",
+          "status": "experimental",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
       "slug": "freemusiers",
       "name": "FreeMusiers",
       "category": "ai-music",
@@ -21,6 +46,85 @@
           "mechanism": "iframe",
           "entityTypes": [
             "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "mixcloud",
+      "name": "Mixcloud",
+      "category": "streaming",
+      "domains": [
+        "mixcloud.com",
+        "player-widget.mixcloud.com"
+      ],
+      "definitionPath": "platforms/mixcloud/platform.json",
+      "readmePath": "platforms/mixcloud/README.md",
+      "methods": [
+        {
+          "id": "official-iframe-show",
+          "label": "Mixcloud show player",
+          "support": "official",
+          "status": "experimental",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        },
+        {
+          "id": "official-oembed-show",
+          "label": "Mixcloud show via oEmbed",
+          "support": "official",
+          "status": "working",
+          "mechanism": "oembed",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": true
+        }
+      ]
+    },
+    {
+      "slug": "rumble",
+      "name": "Rumble",
+      "category": "streaming",
+      "domains": [
+        "rumble.com"
+      ],
+      "definitionPath": "platforms/rumble/platform.json",
+      "readmePath": "platforms/rumble/README.md",
+      "methods": [
+        {
+          "id": "official-oembed-video",
+          "label": "Rumble video page via oEmbed",
+          "support": "official",
+          "status": "working",
+          "mechanism": "oembed",
+          "entityTypes": [
+            "track",
+            "other"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": true
+        },
+        {
+          "id": "official-iframe-video",
+          "label": "Rumble video player",
+          "support": "official",
+          "status": "experimental",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track",
+            "other"
           ],
           "lastVerified": "2026-12-30",
           "legalRisk": "low",
