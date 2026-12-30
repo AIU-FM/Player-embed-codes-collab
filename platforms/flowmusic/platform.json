@@ -1,0 +1,103 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "flowmusic",
+  "name": "Google Flow Music",
+  "homepage": "https://www.flowmusic.app",
+  "category": "ai-music",
+  "domains": [
+    "flowmusic.app"
+  ],
+  "tosUrl": "https://policies.google.com/terms",
+  "methods": [
+    {
+      "id": "official-iframe-song",
+      "label": "Google Flow Music song player",
+      "support": "official",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?flowmusic\\.app/(?:song|embed)/(?<id>[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Public song permalinks and the corresponding player URLs advertised by the provider."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://www.flowmusic.app/embed/{id}",
+        "htmlTemplate": "<iframe src=\"https://www.flowmusic.app/embed/{id}\" width=\"100%\" height=\"200\" loading=\"lazy\" allow=\"autoplay; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Google Flow Music song player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "200",
+        "iframeAllow": [
+          "autoplay",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://www.flowmusic.app"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.flowmusic.app/song/a6c82331-fb2e-411b-b75c-72514c52a1c5",
+            "expectedParams": {
+              "id": "a6c82331-fb2e-411b-b75c-72514c52a1c5"
+            },
+            "label": "Public song by MarocAIriffusion",
+            "expectedEmbedSrc": "https://www.flowmusic.app/embed/a6c82331-fb2e-411b-b75c-72514c52a1c5",
+            "livePreview": true
+          },
+          {
+            "url": "https://www.flowmusic.app/embed/a6c82331-fb2e-411b-b75c-72514c52a1c5",
+            "expectedParams": {
+              "id": "a6c82331-fb2e-411b-b75c-72514c52a1c5"
+            },
+            "label": "Existing player URL",
+            "expectedEmbedSrc": "https://www.flowmusic.app/embed/a6c82331-fb2e-411b-b75c-72514c52a1c5"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.flowmusic.app/",
+            "reason": "Homepage."
+          },
+          {
+            "url": "https://www.flowmusic.app/song/123",
+            "reason": "Missing full UUID."
+          },
+          {
+            "url": "https://www.flowmusic.app/playlist/a6c82331-fb2e-411b-b75c-72514c52a1c5",
+            "reason": "Playlist is a different entity."
+          },
+          {
+            "url": "https://www.flowmusic.app/song/a6c82331-fb2e-411b-b75c-72514c52a1c5/edit",
+            "reason": "Editor path."
+          },
+          {
+            "url": "https://flowmusic.app.example.org/song/a6c82331-fb2e-411b-b75c-72514c52a1c5",
+            "reason": "Different host."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Use the provider-advertised player for public songs and respect creator permissions and Google’s terms.",
+        "tosReference": "https://policies.google.com/terms"
+      },
+      "gotchas": [
+        "The public song page advertises this endpoint as twitter:player. The URL pattern alone cannot determine visibility.",
+        "Use the song UUID, not the asset ID from an artwork, video or audio URL.",
+        "A private or removed song can still match the URL pattern. Offer the song page as a fallback."
+      ]
+    }
+  ]
+}
