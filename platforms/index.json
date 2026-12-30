@@ -1,5 +1,243 @@
 {
   "schemaVersion": 1,
   "repository": "AIU-FM/Player-embed-codes-collab",
-  "platforms": []
+  "platforms": [
+    {
+      "slug": "freemusiers",
+      "name": "FreeMusiers",
+      "category": "ai-music",
+      "domains": [
+        "freemusiers.fm",
+        "freemusiers.com"
+      ],
+      "definitionPath": "platforms/freemusiers/platform.json",
+      "readmePath": "platforms/freemusiers/README.md",
+      "methods": [
+        {
+          "id": "official-iframe-visualizer",
+          "label": "Official Visualizer Embed Iframe",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "soundcloud",
+      "name": "SoundCloud",
+      "category": "audio-hosting",
+      "domains": [
+        "soundcloud.com",
+        "m.soundcloud.com",
+        "on.soundcloud.com",
+        "w.soundcloud.com"
+      ],
+      "definitionPath": "platforms/soundcloud/platform.json",
+      "readmePath": "platforms/soundcloud/README.md",
+      "methods": [
+        {
+          "id": "official-iframe-widget",
+          "label": "Official HTML5 Player Widget Iframe",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track",
+            "playlist"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        },
+        {
+          "id": "official-oembed",
+          "label": "Official SoundCloud oEmbed API",
+          "support": "official",
+          "status": "working",
+          "mechanism": "oembed",
+          "entityTypes": [
+            "track",
+            "playlist",
+            "profile"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": true
+        }
+      ]
+    },
+    {
+      "slug": "souxes",
+      "name": "Souxes",
+      "category": "ai-music",
+      "domains": [
+        "souxes.com",
+        "share.souxes.com",
+        "souxes.lovable.app"
+      ],
+      "definitionPath": "platforms/souxes/platform.json",
+      "readmePath": "platforms/souxes/README.md",
+      "methods": [
+        {
+          "id": "official-iframe",
+          "label": "Official Embed Iframe (Track, Release, Playlist, Podcast, Audiobook)",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track",
+            "album",
+            "playlist",
+            "other"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        },
+        {
+          "id": "official-iframe-system-playlist",
+          "label": "Official System Playlist Embed Iframe",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "playlist"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "spotify",
+      "name": "Spotify",
+      "category": "streaming",
+      "domains": [
+        "open.spotify.com",
+        "spotify.link"
+      ],
+      "definitionPath": "platforms/spotify/platform.json",
+      "readmePath": "platforms/spotify/README.md",
+      "methods": [
+        {
+          "id": "official-iframe",
+          "label": "Official Embed Iframe",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track",
+            "album",
+            "playlist",
+            "profile",
+            "other"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "suno",
+      "name": "Suno",
+      "category": "ai-music",
+      "domains": [
+        "suno.com",
+        "suno.ai",
+        "cdn1.suno.ai"
+      ],
+      "definitionPath": "platforms/suno/platform.json",
+      "readmePath": "platforms/suno/README.md",
+      "methods": [
+        {
+          "id": "official-iframe-track",
+          "label": "Official Song Embed Iframe",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        },
+        {
+          "id": "unofficial-cdn-mp4",
+          "label": "Unofficial Direct CDN MP4 Stream",
+          "support": "unofficial",
+          "status": "degraded",
+          "mechanism": "audio-element",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "udio",
+      "name": "Udio",
+      "category": "ai-music",
+      "domains": [
+        "udio.com"
+      ],
+      "definitionPath": "platforms/udio/platform.json",
+      "readmePath": "platforms/udio/README.md",
+      "methods": [
+        {
+          "id": "official-iframe-song",
+          "label": "Official Song Embed Iframe",
+          "support": "official",
+          "status": "experimental",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "youtube",
+      "name": "YouTube",
+      "category": "streaming",
+      "domains": [
+        "youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "youtube-nocookie.com"
+      ],
+      "definitionPath": "platforms/youtube/platform.json",
+      "readmePath": "platforms/youtube/README.md",
+      "methods": [
+        {
+          "id": "official-nocookie-iframe",
+          "label": "Official Privacy-Enhanced Embed Iframe",
+          "support": "official",
+          "status": "working",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track",
+            "other"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "low",
+          "requiresServer": false
+        }
+      ]
+    }
+  ]
 }
