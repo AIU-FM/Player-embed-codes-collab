@@ -50,7 +50,6 @@ jobs:
   sync-catalog:
     name: Sync platforms/index.json & README Table
     runs-on: ubuntu-latest
-    continue-on-error: true
     permissions:
       contents: write
     concurrency:
@@ -71,6 +70,7 @@ jobs:
           npm run build:catalog
 
       - name: Commit and push updated catalog if changed
+        continue-on-error: true
         run: |
           if git diff --quiet platforms/index.json README.md; then
             echo "Catalog files are already up to date."
@@ -81,6 +81,6 @@ jobs:
           git add platforms/index.json README.md
           git commit -m "chore(catalog): sync platform index and README [skip ci]"
           if ! git push origin HEAD:main; then
-            echo "::warning::Could not push catalog sync directly to main (likely due to branch protection). Deploy-pages still succeeded. See CONTRIBUTING.md for branch protection options."
+            echo "::warning::Could not push catalog sync directly to main (branch protection or concurrent push). Deploy-pages still succeeded. See CONTRIBUTING.md for branch protection options."
             exit 1
           fi

@@ -27,6 +27,24 @@ function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isValidUri(value) {
+  if (typeof value !== "string" || value.trim().length === 0) return false;
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function checkUnknownKeys(obj, allowedKeys, context, errors) {
+  for (const key of Object.keys(obj)) {
+    if (!allowedKeys.has(key)) {
+      errors.push(`${context}: unknown property "${key}".`);
+    }
+  }
+}
+
 function isHttpsUrl(value) {
   if (typeof value !== "string" || !value.startsWith("https://")) return false;
   try {
@@ -173,22 +191,29 @@ function validateMethod(method, index, prefix, seenMethodIds, seenUnofficialRef,
   if (!Array.isArray(method.urlPatterns) || method.urlPatterns.length === 0) {
     errors.push(`${labelPrefix}: "urlPatterns" must be a non-empty array.`);
   } else {
+    const allowedPatternKeys = new Set(["regex", "flags", "notes"]);
     method.urlPatterns.forEach((pattern, pIdx) => {
       if (!isPlainObject(pattern)) {
         errors.push(`${labelPrefix}: urlPatterns[${pIdx}] must be an object.`);
         return;
       }
+      checkUnknownKeys(pattern, allowedPatternKeys, `${labelPrefix}: urlPatterns[${pIdx}]`, errors);
+      if (pattern.notes !== undefined && typeof pattern.notes !== "string") {
+        errors.push(`${labelPrefix}: urlPatterns[${pIdx}].notes must be a string.`);
+      }
       if (typeof pattern.regex !== "string" || pattern.regex.length === 0) {
         errors.push(`${labelPrefix}: urlPatterns[${pIdx}].regex must be a non-empty string.`);
         return;
       }
-      const flags = pattern.flags ?? "";
-      if (typeof flags !== "string" || !ALLOWED_REGEX_FLAGS.test(flags)) {
-        errors.push(
-          `${labelPrefix}: urlPatterns[${pIdx}].flags "${flags}" is invalid (only "i", "u", "v" are allowed; stateful "g"/"y" flags are forbidden).`
-        );
-        return;
+      if (pattern.flags !== undefined) {
+        if (typeof pattern.flags !== "string" || !ALLOWED_REGEX_FLAGS.test(pattern.flags)) {
+          errors.push(
+            `${labelPrefix}: urlPatterns[${pIdx}].flags ${JSON.stringify(pattern.flags)} is invalid (must be a string using only "i", "u", "v"; stateful "g"/"y" flags are forbidden).`
+          );
+          return;
+        }
       }
+      const flags = pattern.flags ?? "";
       try {
         compiledPatterns.push(new RegExp(pattern.regex, flags));
       } catch (err) {
@@ -228,6 +253,20 @@ function validateMethod(method, index, prefix, seenMethodIds, seenUnofficialRef,
 
     if (typeof embed.requiresServer !== "boolean") {
       errors.push(`${labelPrefix}: embed.requiresServer must be a boolean.`);
+    }
+
+    if (
+      embed.defaultWidth !== undefined &&
+      (typeof embed.defaultWidth !== "string" || embed.defaultWidth.trim().length === 0)
+    ) {
+      errors.push(`${labelPrefix}: embed.defaultWidth must be a non-empty string.`);
+    }
+
+    if (
+      embed.defaultHeight !== undefined &&
+      (typeof embed.defaultHeight !== "string" || embed.defaultHeight.trim().length === 0)
+    ) {
+      errors.push(`${labelPrefix}: embed.defaultHeight must be a non-empty string.`);
     }
 
     if (embed.srcTemplate !== undefined) {
@@ -316,7 +355,10 @@ function validateMethod(method, index, prefix, seenMethodIds, seenUnofficialRef,
   if (!isPlainObject(method.examples)) {
     errors.push(`${labelPrefix}: "examples" must be an object with "valid" and "invalid" arrays.`);
   } else {
+    checkUnknownKeys(method.examples, new Set(["valid", "invalid"]), `${labelPrefix}: examples`, errors);
     const { valid, invalid } = method.examples;
+    const allowedValidKeys = new Set(["url", "expectedParams", "expectedEmbedSrc", "label", "livePreview"]);
+    const allowedInvalidKeys = new Set(["url", "reason"]);
     if (!Array.isArray(valid) || valid.length === 0) {
       errors.push(`${labelPrefix}: examples.valid must be a non-empty array.`);
     } else {
@@ -326,9 +368,24 @@ function validateMethod(method, index, prefix, seenMethodIds, seenUnofficialRef,
           errors.push(`${labelPrefix}: examples.valid[${exIdx}] must be an object.`);
           return;
         }
+        checkUnknownKeys(ex, allowedValidKeys, `${labelPrefix}: examples.valid[${exIdx}]`, errors);
+        if (ex.label !== undefined && typeof ex.label !== "string") {
+          errors.push(`${labelPrefix}: examples.valid[${exIdx}].label must be a string.`);
+        }
+        if (ex.livePreview !== undefined && typeof ex.livePreview !== "boolean") {
+          errors.push(`${labelPrefix}: examples.valid[${exIdx}].livePreview must be a boolean.`);
+        }
+        if (ex.expectedEmbedSrc !== undefined && !isHttpsUrl(ex.expectedEmbedSrc)) {
+          errors.push(
+            `${labelPrefix}: examples.valid[${exIdx}].expectedEmbedSrc must be a valid https:// URL.`
+          );
+        }
         if (typeof ex.url !== "string" || ex.url.trim().length === 0) {
           errors.push(`${labelPrefix}: examples.valid[${exIdx}].url must be a non-empty string.`);
           return;
+        }
+        if (!isValidUri(ex.url)) {
+          errors.push(`${labelPrefix}: examples.valid[${exIdx}].url "${ex.url}" is not a valid URL.`);
         }
         if (!isPlainObject(ex.expectedParams)) {
           errors.push(`${labelPrefix}: examples.valid[${exIdx}].expectedParams must be an object.`);
@@ -399,6 +456,7 @@ function validateMethod(method, index, prefix, seenMethodIds, seenUnofficialRef,
           errors.push(`${labelPrefix}: examples.invalid[${exIdx}] must be an object.`);
           return;
         }
+        checkUnknownKeys(ex, allowedInvalidKeys, `${labelPrefix}: examples.invalid[${exIdx}]`, errors);
         if (typeof ex.url !== "string" || ex.url.trim().length === 0) {
           errors.push(`${labelPrefix}: examples.invalid[${exIdx}].url must be a non-empty string.`);
           return;
@@ -422,6 +480,21 @@ function validateMethod(method, index, prefix, seenMethodIds, seenUnofficialRef,
   if (!isPlainObject(method.legal)) {
     errors.push(`${labelPrefix}: "legal" must be an object.`);
   } else {
+    checkUnknownKeys(
+      method.legal,
+      new Set(["risk", "summary", "tosReference", "requiresAttribution"]),
+      `${labelPrefix}: legal`,
+      errors
+    );
+    if (method.legal.tosReference !== undefined && typeof method.legal.tosReference !== "string") {
+      errors.push(`${labelPrefix}: legal.tosReference must be a string.`);
+    }
+    if (
+      method.legal.requiresAttribution !== undefined &&
+      typeof method.legal.requiresAttribution !== "boolean"
+    ) {
+      errors.push(`${labelPrefix}: legal.requiresAttribution must be a boolean.`);
+    }
     if (!LEGAL_RISKS.includes(method.legal.risk)) {
       errors.push(`${labelPrefix}: legal.risk must be one of ${LEGAL_RISKS.join(", ")}.`);
     }
@@ -493,6 +566,10 @@ function validatePlatformDir(dirPath, dirName, isTemplate, globalDomains, errors
     if (!allowedRootKeys.has(key)) {
       errors.push(`${prefix}: unknown root property "${key}".`);
     }
+  }
+
+  if (data.$schema !== undefined && typeof data.$schema !== "string") {
+    errors.push(`${prefix}: "$schema" must be a string.`);
   }
 
   if (typeof data.slug !== "string" || !SLUG_REGEX.test(data.slug)) {

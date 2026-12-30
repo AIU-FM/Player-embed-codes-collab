@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { buildArtifacts } from "../build.mjs";
+import { execFileSync } from "node:child_process";
+import { buildArtifacts, parseBuildArgs } from "../build.mjs";
 
 const VALID_README = `# Platform
 
@@ -247,4 +248,35 @@ test("is deterministic across repeated runs (byte-identical outputs)", (t) => {
 test("fails clearly when README.md is missing PLATFORMS_TABLE markers in catalog mode", (t) => {
   const root = createFixtureRepo(t, { rootReadme: "# Missing markers\n" });
   assert.throws(() => buildArtifacts(root, { catalogOnly: true }), /PLATFORMS_TABLE/);
+});
+
+test("checkMarkers verifies README markers without modifying files and fails when missing", (t) => {
+  const goodRoot = createFixtureRepo(t);
+  const readmeBefore = fs.readFileSync(path.join(goodRoot, "README.md"), "utf8");
+  const indexBefore = fs.readFileSync(path.join(goodRoot, "platforms", "index.json"), "utf8");
+
+  const res = buildArtifacts(goodRoot, { checkMarkers: true });
+  assert.equal(res.readmeUpdated, false);
+  assert.equal(fs.existsSync(path.join(goodRoot, "preview", "registry.json")), false);
+  assert.equal(fs.readFileSync(path.join(goodRoot, "README.md"), "utf8"), readmeBefore);
+  assert.equal(fs.readFileSync(path.join(goodRoot, "platforms", "index.json"), "utf8"), indexBefore);
+
+  const badRoot = createFixtureRepo(t, { rootReadme: "# Missing markers\n" });
+  assert.throws(() => buildArtifacts(badRoot, { checkMarkers: true }), /PLATFORMS_TABLE/);
+});
+
+test("rejects unknown CLI flags instead of silently running full build", (t) => {
+  assert.throws(() => parseBuildArgs(["--preview"]), /unknown.*flag|--preview/i);
+  assert.throws(
+    () => parseBuildArgs(["--preview-only", "--catalog-only"]),
+    /combine/i
+  );
+
+  const root = createFixtureRepo(t);
+  const scriptPath = path.resolve(import.meta.dirname, "../build.mjs");
+  assert.throws(
+    () => execFileSync(process.execPath, [scriptPath, "--preview"], { cwd: root, stdio: "pipe" }),
+    (err) => err.status === 1
+  );
+  assert.equal(fs.existsSync(path.join(root, "preview", "registry.json")), false);
 });

@@ -66,7 +66,7 @@ export function filterPlatforms(platforms, { query = "", support = "all", status
  */
 export function validatePreviewUrl(url) {
   if (typeof url !== "string" || url.length === 0) return false;
-  if (/\{[^}]*\}/.test(url)) return false;
+  if (/[{}]/.test(url)) return false;
   if (/[\s\u0000-\u001F\u007F]/.test(url)) return false;
   try {
     const parsed = new URL(url);
@@ -95,6 +95,33 @@ export function resolveReferrerPolicy(referrerPolicy) {
     return referrerPolicy;
   }
   return DEFAULT_REFERRER_POLICY;
+}
+
+/**
+ * Build ordered display badge descriptors for a platform embed method.
+ */
+export function getMethodBadges(method) {
+  const badges = [
+    {
+      text: method.support,
+      className: method.support === "official" ? "badge-official" : "badge-unofficial"
+    },
+    {
+      text: method.status,
+      className: method.status === "broken" ? "badge-broken" : ""
+    },
+    { text: method.mechanism, className: "" }
+  ];
+
+  for (const entityType of method.entityTypes ?? []) {
+    badges.push({ text: entityType, className: "" });
+  }
+
+  if (method.lastVerified) {
+    badges.push({ text: `verified ${method.lastVerified}`, className: "" });
+  }
+
+  return badges;
 }
 
 /**

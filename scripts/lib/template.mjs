@@ -29,10 +29,10 @@ export function renderSrcTemplate(srcTemplate, params) {
     };
   }
 
-  if (/\{[^}]*\}/.test(rendered)) {
+  if (/[{}]/.test(rendered)) {
     return {
       ok: false,
-      error: `Unresolved placeholder remains in rendered srcTemplate: "${rendered}".`
+      error: `Unresolved or stray brace remains in rendered srcTemplate: "${rendered}".`
     };
   }
 

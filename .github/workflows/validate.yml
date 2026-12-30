@@ -24,5 +24,7 @@ jobs:
       - name: Run script unit tests
         run: npm test
 
-      - name: Verify preview registry build
-        run: npm run build:preview
+      - name: Verify preview registry build and README catalog markers
+        run: |
+          npm run build:preview
+          node scripts/build.mjs --check-markers

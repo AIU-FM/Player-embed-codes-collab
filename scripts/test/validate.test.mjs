@@ -282,8 +282,83 @@ test("renderSrcTemplate rejects unresolved placeholders and non-HTTPS URLs", () 
   const injected = renderSrcTemplate("https://test.example/embed/{id}", { id: "abc def" });
   assert.equal(injected.ok, false);
 
+  const unclosed = renderSrcTemplate("https://test.example/embed/{id", { id: "abc" });
+  assert.equal(unclosed.ok, false);
+
+  const strayClose = renderSrcTemplate("https://test.example/embed/abc}", { id: "abc" });
+  assert.equal(strayClose.ok, false);
+
   const good = renderSrcTemplate("https://test.example/embed/{id}", { id: "abc-123" });
   assert.deepEqual(good, { ok: true, url: "https://test.example/embed/abc-123" });
+});
+
+test("fails on unknown nested keys, flags: null, and invalid optional field types", (t) => {
+  const p = makePlatform();
+  p.$schema = 123;
+  p.methods[0].urlPatterns[0].flags = null;
+  p.methods[0].urlPatterns[0].unknownPatternKey = true;
+  p.methods[0].urlPatterns[0].notes = 42;
+  p.methods[0].embed.defaultWidth = 100;
+  p.methods[0].embed.defaultHeight = "";
+  p.methods[0].examples.extraExamplesKey = true;
+  p.methods[0].examples.valid[0].live_preview = true;
+  p.methods[0].examples.valid[0].label = 99;
+  p.methods[0].examples.valid[0].livePreview = "yes";
+  p.methods[0].examples.invalid[0].extraInvalidKey = "nope";
+  p.methods[0].legal.extraLegalKey = "nope";
+  p.methods[0].legal.requiresAttribution = "yes";
+  p.methods[0].legal.tosReference = 123;
+
+  // Also test oembed method with non-https expectedEmbedSrc and non-URI valid example url
+  const oembedMethod = {
+    id: "official-oembed",
+    label: "Official oEmbed",
+    support: "official",
+    status: "working",
+    lastVerified: "2026-12-30",
+    entityTypes: ["track"],
+    mechanism: "oembed",
+    renderableInPreview: false,
+    urlPatterns: [{ regex: "^not-a-url/(?<id>[a-z]+)$" }],
+    embed: {
+      htmlTemplate: "<iframe src=\"https://testmusic.example/embed/{id}\"></iframe>",
+      oembedEndpoint: "https://testmusic.example/oembed",
+      requiresServer: true
+    },
+    examples: {
+      valid: [
+        {
+          url: "not-a-url/abc",
+          expectedParams: { id: "abc" },
+          expectedEmbedSrc: "http://insecure.example/embed/abc"
+        }
+      ],
+      invalid: [{ url: "https://testmusic.example/other", reason: "Not a track" }]
+    },
+    legal: { risk: "low", summary: "Official oEmbed endpoint." },
+    gotchas: []
+  };
+  p.methods.push(oembedMethod);
+
+  const root = createTempRepo(t, { "test-music": { platform: p, readme: VALID_README } });
+  const result = validateRepository(root);
+  assert.equal(result.ok, false);
+  const combined = result.errors.join("\n");
+  assert.match(combined, /\$schema/i);
+  assert.match(combined, /unknownPatternKey/);
+  assert.match(combined, /flags/i);
+  assert.match(combined, /notes/i);
+  assert.match(combined, /defaultWidth/i);
+  assert.match(combined, /defaultHeight/i);
+  assert.match(combined, /extraExamplesKey/);
+  assert.match(combined, /live_preview/);
+  assert.match(combined, /livePreview.*boolean/i);
+  assert.match(combined, /extraInvalidKey/);
+  assert.match(combined, /extraLegalKey/);
+  assert.match(combined, /requiresAttribution/i);
+  assert.match(combined, /tosReference/i);
+  assert.match(combined, /expectedEmbedSrc.*https/i);
+  assert.match(combined, /not-a-url\/abc.*valid URL/i);
 });
 
 test("fails when renderableInPreview violates safety rules or iframeAllow/referrerPolicy are disallowed", (t) => {

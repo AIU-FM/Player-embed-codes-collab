@@ -130,10 +130,39 @@ function formatPlatformTable(platforms) {
   return rows.join("\n");
 }
 
-function updateReadmeTable(rootDir, platforms) {
+const ALLOWED_CLI_FLAGS = new Set(["--preview-only", "--catalog-only", "--check-markers"]);
+
+/**
+ * Parse and validate CLI arguments for scripts/build.mjs.
+ *
+ * @param {string[]} argv
+ * @returns {{ previewOnly: boolean, catalogOnly: boolean, checkMarkers: boolean }}
+ */
+export function parseBuildArgs(argv) {
+  for (const arg of argv) {
+    if (!ALLOWED_CLI_FLAGS.has(arg)) {
+      throw new Error(
+        `Unknown CLI flag "${arg}". Allowed flags: ${[...ALLOWED_CLI_FLAGS].join(", ")}.`
+      );
+    }
+  }
+  const args = new Set(argv);
+  const previewOnly = args.has("--preview-only");
+  const catalogOnly = args.has("--catalog-only");
+  const checkMarkers = args.has("--check-markers");
+
+  const activeCount = [previewOnly, catalogOnly, checkMarkers].filter(Boolean).length;
+  if (activeCount > 1) {
+    throw new Error("Cannot combine --preview-only, --catalog-only, and --check-markers.");
+  }
+
+  return { previewOnly, catalogOnly, checkMarkers };
+}
+
+function assertReadmeMarkers(rootDir) {
   const readmePath = path.join(rootDir, "README.md");
   if (!fs.existsSync(readmePath)) {
-    throw new Error(`Cannot update platform table: missing README.md at ${readmePath}`);
+    throw new Error(`Cannot check platform table markers: missing README.md at ${readmePath}`);
   }
   const content = fs.readFileSync(readmePath, "utf8");
   const startIdx = content.indexOf(TABLE_START_MARKER);
@@ -144,6 +173,11 @@ function updateReadmeTable(rootDir, platforms) {
       `README.md is missing valid ${TABLE_START_MARKER} ... ${TABLE_END_MARKER} markers.`
     );
   }
+  return { readmePath, content, startIdx, endIdx };
+}
+
+function updateReadmeTable(rootDir, platforms) {
+  const { readmePath, content, startIdx, endIdx } = assertReadmeMarkers(rootDir);
 
   const before = content.slice(0, startIdx + TABLE_START_MARKER.length);
   const after = content.slice(endIdx);
@@ -158,12 +192,13 @@ function updateReadmeTable(rootDir, platforms) {
  * Validate and build preview/registry.json, platforms/index.json, and the README catalog table.
  *
  * @param {string} rootDir
- * @param {{ previewOnly?: boolean, catalogOnly?: boolean }} [options]
+ * @param {{ previewOnly?: boolean, catalogOnly?: boolean, checkMarkers?: boolean }} [options]
  */
 export function buildArtifacts(rootDir, options = {}) {
-  const { previewOnly = false, catalogOnly = false } = options;
-  if (previewOnly && catalogOnly) {
-    throw new Error("Cannot combine --preview-only and --catalog-only.");
+  const { previewOnly = false, catalogOnly = false, checkMarkers = false } = options;
+  const activeCount = [previewOnly, catalogOnly, checkMarkers].filter(Boolean).length;
+  if (activeCount > 1) {
+    throw new Error("Cannot combine --preview-only, --catalog-only, and --check-markers.");
   }
 
   const validation = validateRepository(rootDir);
@@ -181,6 +216,11 @@ export function buildArtifacts(rootDir, options = {}) {
     readmeUpdated: false
   };
 
+  if (checkMarkers) {
+    assertReadmeMarkers(rootDir);
+    return result;
+  }
+
   if (!catalogOnly) {
     const previewDir = path.join(rootDir, "preview");
     fs.mkdirSync(previewDir, { recursive: true });
@@ -191,6 +231,7 @@ export function buildArtifacts(rootDir, options = {}) {
   }
 
   if (!previewOnly) {
+    assertReadmeMarkers(rootDir);
     const indexPath = path.join(rootDir, "platforms", "index.json");
     const indexData = buildCompactIndex(platforms);
     fs.writeFileSync(indexPath, `${JSON.stringify(indexData, null, 2)}\n`, "utf8");
@@ -202,17 +243,18 @@ export function buildArtifacts(rootDir, options = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const args = new Set(process.argv.slice(2));
-  const previewOnly = args.has("--preview-only");
-  const catalogOnly = args.has("--catalog-only");
-
   try {
-    const res = buildArtifacts(process.cwd(), { previewOnly, catalogOnly });
-    const targets = [];
-    if (res.previewPath) targets.push("preview/registry.json");
-    if (res.indexPath) targets.push("platforms/index.json");
-    if (res.readmeUpdated) targets.push("README.md");
-    console.log(`Built ${targets.join(", ")} for ${res.platformCount} platform(s).`);
+    const options = parseBuildArgs(process.argv.slice(2));
+    const res = buildArtifacts(process.cwd(), options);
+    if (options.checkMarkers) {
+      console.log(`Verified README.md catalog markers (${res.platformCount} platform(s)).`);
+    } else {
+      const targets = [];
+      if (res.previewPath) targets.push("preview/registry.json");
+      if (res.indexPath) targets.push("platforms/index.json");
+      if (res.readmeUpdated) targets.push("README.md");
+      console.log(`Built ${targets.join(", ")} for ${res.platformCount} platform(s).`);
+    }
   } catch (err) {
     console.error(err.message);
     process.exit(1);

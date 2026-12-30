@@ -1,6 +1,7 @@
 import {
   buildBrokenIssueUrl,
   filterPlatforms,
+  getMethodBadges,
   resolveIframeAllow,
   resolveReferrerPolicy,
   validatePreviewUrl
@@ -69,22 +70,9 @@ function renderMethod(platform, method) {
   header.appendChild(el("h3", "", method.label));
 
   const badges = el("div", "badges");
-  badges.appendChild(
-    el(
-      "span",
-      `badge ${method.support === "official" ? "badge-official" : "badge-unofficial"}`,
-      method.support
-    )
-  );
-  badges.appendChild(
-    el(
-      "span",
-      `badge ${method.status === "broken" ? "badge-broken" : ""}`,
-      method.status
-    )
-  );
-  badges.appendChild(el("span", "badge", method.mechanism));
-  badges.appendChild(el("span", "badge", `verified ${method.lastVerified}`));
+  for (const badge of getMethodBadges(method)) {
+    badges.appendChild(el("span", `badge ${badge.className}`.trim(), badge.text));
+  }
   header.appendChild(badges);
   card.appendChild(header);
 

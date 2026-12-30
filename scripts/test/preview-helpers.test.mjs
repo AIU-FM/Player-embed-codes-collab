@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   buildBrokenIssueUrl,
   filterPlatforms,
+  getMethodBadges,
   resolveIframeAllow,
   resolveReferrerPolicy,
   validatePreviewUrl
@@ -53,7 +54,28 @@ test("validatePreviewUrl accepts valid https URLs and rejects http, javascript, 
   assert.equal(validatePreviewUrl("javascript:alert(1)"), false);
   assert.equal(validatePreviewUrl("data:text/html,<h1>hi</h1>"), false);
   assert.equal(validatePreviewUrl("https://suno.com/embed/{id}"), false);
+  assert.equal(validatePreviewUrl("https://suno.com/embed/{id"), false);
+  assert.equal(validatePreviewUrl("https://suno.com/embed/123}"), false);
   assert.equal(validatePreviewUrl(""), false);
+});
+
+test("getMethodBadges includes support, status, mechanism, entityTypes, and verified date", () => {
+  const badges = getMethodBadges({
+    support: "official",
+    status: "working",
+    mechanism: "iframe",
+    entityTypes: ["track", "playlist"],
+    lastVerified: "2026-12-30"
+  });
+  const texts = badges.map((b) => b.text);
+  assert.deepEqual(texts, [
+    "official",
+    "working",
+    "iframe",
+    "track",
+    "playlist",
+    "verified 2026-12-30"
+  ]);
 });
 
 test("resolveIframeAllow filters against safe allowlist and falls back to default", () => {
