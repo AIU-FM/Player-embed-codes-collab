@@ -3,6 +3,44 @@
   "repository": "AIU-FM/Player-embed-codes-collab",
   "platforms": [
     {
+      "slug": "eleven-music",
+      "name": "Eleven Music",
+      "category": "ai-music",
+      "domains": [
+        "elevenmusic.io"
+      ],
+      "definitionPath": "platforms/eleven-music/platform.json",
+      "readmePath": "platforms/eleven-music/README.md",
+      "methods": [
+        {
+          "id": "track-iframe",
+          "label": "Track iframe candidate",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "iframe",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": false
+        },
+        {
+          "id": "track-card",
+          "label": "Server-resolved track card",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "api-proxy",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": true
+        }
+      ]
+    },
+    {
       "slug": "flowmusic",
       "name": "Google Flow Music",
       "category": "ai-music",
@@ -147,6 +185,19 @@
           "support": "unofficial",
           "status": "experimental",
           "mechanism": "audio-element",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": true
+        },
+        {
+          "id": "track-card",
+          "label": "Server-resolved track card",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "api-proxy",
           "entityTypes": [
             "track"
           ],
@@ -366,7 +417,7 @@
       "methods": [
         {
           "id": "unofficial-song-audio",
-          "label": "Treblo authorized song audio",
+          "label": "Treblo authorized / server-resolved song audio",
           "support": "unofficial",
           "status": "experimental",
           "mechanism": "audio-element",
@@ -401,6 +452,19 @@
           "lastVerified": "2026-12-30",
           "legalRisk": "low",
           "requiresServer": false
+        },
+        {
+          "id": "track-card",
+          "label": "Server-resolved track card",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "api-proxy",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": true
         }
       ]
     },
