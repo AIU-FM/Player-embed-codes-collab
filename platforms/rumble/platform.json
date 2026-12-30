@@ -1,0 +1,179 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "rumble",
+  "name": "Rumble",
+  "homepage": "https://rumble.com",
+  "category": "streaming",
+  "domains": [
+    "rumble.com"
+  ],
+  "docsUrl": "https://rumble.support/en/help/rumble-basics-how-to-embed-your-video",
+  "tosUrl": "https://rumble.com/s/terms",
+  "methods": [
+    {
+      "id": "official-oembed-video",
+      "label": "Rumble video page via oEmbed",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "other"
+      ],
+      "mechanism": "oembed",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?rumble\\.com/(?!videos?(?:[/?#]|$))(?<page>v[a-z0-9]{1,32}(?:-(?:[a-z0-9._~-]|%[0-9a-f]{2}){1,480}\\.html)?)/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Resolve the watch path through oEmbed. Discard tracking parameters before encoding the canonical URL."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<!-- Request https://rumble.com/api/Media/oembed.json with the canonical page in the url query parameter. Validate the returned iframe source before rendering. -->",
+        "oembedEndpoint": "https://rumble.com/api/Media/oembed.json",
+        "requiresServer": true
+      },
+      "csp": {
+        "frameSrc": [
+          "https://rumble.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://rumble.com/v7klmmc-three-sticks-and-an-apple-welsh-new-year-folk-song-calennig-tradition-arden.html",
+            "expectedParams": {
+              "page": "v7klmmc-three-sticks-and-an-apple-welsh-new-year-folk-song-calennig-tradition-arden.html"
+            },
+            "label": "Ardentara · Three Sticks and An Apple"
+          },
+          {
+            "url": "https://rumble.com/v7klmmc",
+            "expectedParams": {
+              "page": "v7klmmc"
+            },
+            "label": "Short watch path"
+          },
+          {
+            "url": "https://rumble.com/v7klmmc-three-sticks-and-an-apple-welsh-new-year-folk-song-calennig-tradition-arden.html?e9s=src_v1_cbl%2Csrc_v1_upp_a",
+            "expectedParams": {
+              "page": "v7klmmc-three-sticks-and-an-apple-welsh-new-year-folk-song-calennig-tradition-arden.html"
+            },
+            "label": "Watch link with sharing parameters"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://rumble.com/user/Techcowgirl",
+            "reason": "Channel page."
+          },
+          {
+            "url": "https://rumble.com/embed/v7if9ou/",
+            "reason": "Already a player URL."
+          },
+          {
+            "url": "https://rumble.com/v7klmmc/extra",
+            "reason": "Unexpected path segment."
+          },
+          {
+            "url": "https://rumble.com.example.org/v7klmmc",
+            "reason": "Different host."
+          },
+          {
+            "url": "https://rumble.com/videos",
+            "reason": "A collection is not a video ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Use the player returned by Rumble for public, embeddable videos. Keep the provider controls and attribution intact.",
+        "tosReference": "https://rumble.com/s/terms"
+      },
+      "gotchas": [
+        "Watch and embed IDs can differ. Never build a player URL from the watch ID.",
+        "Use a bounded server-side JSON request. Validate the iframe src and discard the returned markup.",
+        "author_name may identify the uploader rather than the performer."
+      ]
+    },
+    {
+      "id": "official-iframe-video",
+      "label": "Rumble video player",
+      "support": "official",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "other"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?rumble\\.com/embed/(?<id>(?:u[a-z0-9]{1,32}\\.)?v[a-z0-9]{1,32})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Only for existing embed paths. The plain player template omits query options. Handle monetized publisher codes separately."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://rumble.com/embed/{id}/",
+        "htmlTemplate": "<iframe src=\"https://rumble.com/embed/{id}/\" width=\"100%\" height=\"315\" loading=\"lazy\" allow=\"autoplay; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Rumble video player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "315",
+        "iframeAllow": [
+          "autoplay",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://rumble.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://rumble.com/embed/v7if9ou/",
+            "expectedParams": {
+              "id": "v7if9ou"
+            },
+            "label": "Ardentara · Three Sticks and An Apple",
+            "expectedEmbedSrc": "https://rumble.com/embed/v7if9ou/",
+            "livePreview": true
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://rumble.com/v7klmmc-three-sticks-and-an-apple-welsh-new-year-folk-song-calennig-tradition-arden.html",
+            "reason": "Watch URL needs oEmbed."
+          },
+          {
+            "url": "https://rumble.com/embed/",
+            "reason": "Missing video ID."
+          },
+          {
+            "url": "https://rumble.com/embed/v7if9ou/extra",
+            "reason": "Unexpected player path."
+          },
+          {
+            "url": "https://rumble.com@other.example/embed/v7if9ou/",
+            "reason": "Invalid authority."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Use Rumble’s supplied iframe in accordance with its terms. Check the publisher agreement before changing a monetized embed.",
+        "tosReference": "https://rumble.com/s/terms"
+      },
+      "gotchas": [
+        "A successful page load does not guarantee playback permission. Keep the original watch link available.",
+        "A custom publisher embed may require its assigned pub value. This template is for the standard player."
+      ]
+    }
+  ]
+}

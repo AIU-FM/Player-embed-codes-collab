@@ -1,0 +1,178 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "mixcloud",
+  "name": "Mixcloud",
+  "homepage": "https://www.mixcloud.com",
+  "category": "streaming",
+  "domains": [
+    "mixcloud.com",
+    "player-widget.mixcloud.com"
+  ],
+  "docsUrl": "https://www.mixcloud.com/developers/widget/",
+  "tosUrl": "https://www.mixcloud.com/terms/",
+  "methods": [
+    {
+      "id": "official-iframe-show",
+      "label": "Mixcloud show player",
+      "support": "official",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mixcloud\\.com/(?<user>(?!(?:about|categories|developers|discover|genres|live|search|settings|tag|tags|upload|widget)/)[a-z0-9_-]+)/(?<slug>(?!(?:community|favorites|followers|following|hosts|playlists|posts|shows|stream|uploads)(?:[/?#]|$))[a-z0-9_-]+)/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Public show permalink with an ASCII username and show slug. Encode the canonical feed URL once."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://player-widget.mixcloud.com/widget/iframe/?feed=https%3A%2F%2Fwww.mixcloud.com%2F{user}%2F{slug}%2F&hide_cover=1",
+        "htmlTemplate": "<iframe src=\"https://player-widget.mixcloud.com/widget/iframe/?feed=https%3A%2F%2Fwww.mixcloud.com%2F{user}%2F{slug}%2F&amp;hide_cover=1\" width=\"100%\" height=\"120\" loading=\"lazy\" allow=\"encrypted-media; fullscreen; autoplay; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Mixcloud show player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "120",
+        "iframeAllow": [
+          "encrypted-media",
+          "fullscreen",
+          "autoplay",
+          "web-share"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://player-widget.mixcloud.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.mixcloud.com/mixcloud/how-ableton-was-born-in-berlin-robert-henke-aka-monolake/",
+            "expectedParams": {
+              "user": "mixcloud",
+              "slug": "how-ableton-was-born-in-berlin-robert-henke-aka-monolake"
+            },
+            "label": "Mixcloud · How Ableton Was Born in Berlin",
+            "expectedEmbedSrc": "https://player-widget.mixcloud.com/widget/iframe/?feed=https%3A%2F%2Fwww.mixcloud.com%2Fmixcloud%2Fhow-ableton-was-born-in-berlin-robert-henke-aka-monolake%2F&hide_cover=1",
+            "livePreview": true
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.mixcloud.com/mixcloud/",
+            "reason": "Profile only."
+          },
+          {
+            "url": "https://www.mixcloud.com/mixcloud/playlists/",
+            "reason": "Playlist index."
+          },
+          {
+            "url": "https://www.mixcloud.com/genres/interviews/",
+            "reason": "Genre page."
+          },
+          {
+            "url": "https://www.mixcloud.com/mixcloud/posts/news/",
+            "reason": "Post, not a show."
+          },
+          {
+            "url": "https://www.mixcloud.com/mixcloud/how-ableton-was-born-in-berlin-robert-henke-aka-monolake/comments",
+            "reason": "Extra path segment."
+          },
+          {
+            "url": "https://mixcloud.com.example.org/mixcloud/how-ableton-was-born-in-berlin-robert-henke-aka-monolake/",
+            "reason": "Different host."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Keep the official Mixcloud widget visible and retain its attribution and playback restrictions.",
+        "tosReference": "https://www.mixcloud.com/terms/"
+      },
+      "gotchas": [
+        "A feed key includes both the username and show slug. A playlist, profile or post needs a different handler.",
+        "Keep the iframe visible. Use the optional Widget API for playback events."
+      ]
+    },
+    {
+      "id": "official-oembed-show",
+      "label": "Mixcloud show via oEmbed",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "oembed",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mixcloud\\.com/(?<user>(?!(?:about|categories|developers|discover|genres|live|search|settings|tag|tags|upload|widget)/)[a-z0-9_-]+)/(?<slug>(?!(?:community|favorites|followers|following|hosts|playlists|posts|shows|stream|uploads)(?:[/?#]|$))[a-z0-9_-]+)/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Pass the canonical show URL as the url parameter on the discovery endpoint."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<!-- Request https://app.mixcloud.com/oembed/ with the canonical page in the url query parameter. Validate the returned iframe source before rendering. -->",
+        "oembedEndpoint": "https://app.mixcloud.com/oembed/",
+        "requiresServer": true
+      },
+      "csp": {
+        "frameSrc": [
+          "https://player-widget.mixcloud.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.mixcloud.com/mixcloud/how-ableton-was-born-in-berlin-robert-henke-aka-monolake/",
+            "expectedParams": {
+              "user": "mixcloud",
+              "slug": "how-ableton-was-born-in-berlin-robert-henke-aka-monolake"
+            },
+            "label": "Mixcloud podcast episode"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.mixcloud.com/mixcloud/",
+            "reason": "Profile only."
+          },
+          {
+            "url": "https://www.mixcloud.com/mixcloud/playlists/",
+            "reason": "Playlist index."
+          },
+          {
+            "url": "https://www.mixcloud.com/genres/interviews/",
+            "reason": "Genre page."
+          },
+          {
+            "url": "https://www.mixcloud.com/mixcloud/posts/news/",
+            "reason": "Post, not a show."
+          },
+          {
+            "url": "https://www.mixcloud.com/mixcloud/how-ableton-was-born-in-berlin-robert-henke-aka-monolake/comments",
+            "reason": "Extra path segment."
+          },
+          {
+            "url": "https://mixcloud.com.example.org/mixcloud/how-ableton-was-born-in-berlin-robert-henke-aka-monolake/",
+            "reason": "Different host."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Use the provider’s metadata and official widget under the Mixcloud Terms of Use.",
+        "tosReference": "https://www.mixcloud.com/terms/"
+      },
+      "gotchas": [
+        "Use the title and author_name as public credits. A station name may differ from the artist.",
+        "Validate the widget URL in the rich response. Never inject raw oEmbed HTML."
+      ]
+    }
+  ]
+}
