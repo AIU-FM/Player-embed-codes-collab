@@ -1,0 +1,89 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "mureka",
+  "name": "Mureka",
+  "homepage": "https://www.mureka.ai",
+  "category": "ai-music",
+  "domains": [
+    "mureka.ai",
+    "mureka.cn"
+  ],
+  "docsUrl": "https://platform.mureka.ai/docs/api/operations/get-v1-song-query-%7Btask_id%7D.html",
+  "tosUrl": "https://www.mureka.ai/terms",
+  "methods": [
+    {
+      "id": "unofficial-song-audio",
+      "label": "Mureka authorized song audio",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "audio-element",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mureka\\.(?:ai|cn)/(?:song-detail|song)/(?<id>[A-Za-z0-9_-]{4,100})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Recognize a song ID or share key. Keep the original host and identifier case. No direct player URL follows from this match."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<audio controls preload=\"none\" data-song-id=\"{id}\" aria-label=\"Mureka authorized song audio\"></audio>",
+        "requiresServer": true
+      },
+      "csp": {
+        "mediaSrc": [
+          "'self'",
+          "https://static-cos.mureka.ai",
+          "https://static-cos.mureka.cn"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.mureka.ai/song-detail/156543356043266",
+            "expectedParams": {
+              "id": "156543356043266"
+            },
+            "label": "BREAK TIME · NEO SEO (published song ID)"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.mureka.ai/",
+            "reason": "Homepage."
+          },
+          {
+            "url": "https://www.mureka.ai/song-detail/",
+            "reason": "No track identifier."
+          },
+          {
+            "url": "https://www.mureka.ai/song-detail/156543356043266/edit",
+            "reason": "Extra path segment."
+          },
+          {
+            "url": "https://www.mureka.ai/playlist/156543356043266",
+            "reason": "Different entity."
+          },
+          {
+            "url": "https://mureka.ai.example.org/song-detail/156543356043266",
+            "reason": "Unrelated domain."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Mureka restricts framing and linking to service materials. Scraping or hotlinking the audio can violate service terms and creator rights. Obtain permission before integrating.",
+        "tosReference": "https://www.mureka.ai/terms"
+      },
+      "gotchas": [
+        "Keep playback off unless authorized. Resolve against an approved track record or ask for a permitted audio file.",
+        "A song ID, a generation task ID and a share key can all differ. Compare IDs as strings.",
+        "Recommendations can expose other recordings. Require an exact match and one unambiguous audio source.",
+        "Some bylines contain an email address. Use an approved public display name instead."
+      ]
+    }
+  ]
+}
