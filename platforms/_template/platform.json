@@ -1,0 +1,157 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "example-platform",
+  "name": "Example Music Platform (Template)",
+  "homepage": "https://example-music.test",
+  "category": "ai-music",
+  "domains": [
+    "example-music.test",
+    "share.example-music.test"
+  ],
+  "docsUrl": "https://docs.example-music.test/embeds",
+  "tosUrl": "https://example-music.test/terms",
+  "methods": [
+    {
+      "id": "official-iframe-track",
+      "label": "Official Track Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?example-music\\.test/track/(?<id>[a-zA-Z0-9-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Canonical track page URL."
+        },
+        {
+          "regex": "^https://share\\.example-music\\.test/t/(?<id>[a-zA-Z0-9-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Short share link."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://example-music.test/embed/{id}",
+        "htmlTemplate": "<iframe src=\"https://example-music.test/embed/{id}\" width=\"100%\" height=\"152\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Example Music Platform player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "152",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://example-music.test"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://example-music.test/track/abc-123",
+            "expectedParams": {
+              "id": "abc-123"
+            },
+            "expectedEmbedSrc": "https://example-music.test/embed/abc-123",
+            "label": "Public demo track",
+            "livePreview": true
+          },
+          {
+            "url": "https://share.example-music.test/t/xyz-789?ref=copy",
+            "expectedParams": {
+              "id": "xyz-789"
+            },
+            "expectedEmbedSrc": "https://example-music.test/embed/xyz-789",
+            "label": "Short share URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://example-music.test/",
+            "reason": "Platform homepage is not an embeddable track."
+          },
+          {
+            "url": "https://example-music.test/settings/profile",
+            "reason": "Account settings path is not embeddable."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Official embed iframe documented by the platform. Standard ToS and track copyright rules still apply.",
+        "tosReference": "https://example-music.test/terms#embeds",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Replace this template with real platform observations when scaffolding a new platform.",
+        "Private or unlisted tracks return a 404 inside the embed iframe."
+      ]
+    },
+    {
+      "id": "unofficial-direct-audio",
+      "label": "Unofficial Direct Audio CDN Stream",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "audio-element",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?example-music\\.test/track/(?<id>[a-zA-Z0-9-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Extracts track ID used to resolve direct CDN media URLs."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://cdn.example-music.test/audio/{id}.mp3",
+        "htmlTemplate": "<audio controls preload=\"none\" src=\"https://cdn.example-music.test/audio/{id}.mp3\"></audio>",
+        "requiresServer": true
+      },
+      "csp": {
+        "mediaSrc": [
+          "https://cdn.example-music.test"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://example-music.test/track/abc-123",
+            "expectedParams": {
+              "id": "abc-123"
+            },
+            "expectedEmbedSrc": "https://cdn.example-music.test/audio/abc-123.mp3",
+            "label": "Track ID mapped to direct CDN stream"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://example-music.test/explore",
+            "reason": "Browse page is not a track."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Unofficial direct CDN hotlinking bypasses the platform player, analytics, and attribution UI and may violate the platform's Terms of Service.",
+        "tosReference": "https://example-music.test/terms#prohibited-use",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "CDN URLs may expire, require signed tokens, or block third-party Referer headers without notice.",
+        "Prefer the official iframe method whenever possible."
+      ]
+    }
+  ]
+}

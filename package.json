@@ -1,0 +1,23 @@
+{
+  "name": "player-embed-codes-collab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Community-maintained, agent-friendly reference catalog of embed codes, pitfalls, and legal notes for AI music and audio platforms.",
+  "type": "module",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AIU-FM/Player-embed-codes-collab.git"
+  },
+  "homepage": "https://aiu-fm.github.io/Player-embed-codes-collab/",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build.mjs",
+    "build:preview": "node scripts/build.mjs --preview-only",
+    "build:catalog": "node scripts/build.mjs --catalog-only",
+    "test": "node --test scripts/test/*.test.mjs"
+  }
+}
