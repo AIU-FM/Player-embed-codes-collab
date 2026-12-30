@@ -42,11 +42,14 @@ Prefer official working methods (warn me first if only unofficial or degraded me
 | [Google Flow Music](platforms/flowmusic/README.md) | `ai-music` | 1 official | experimental | 2026-12-30 | [JSON](platforms/flowmusic/platform.json) · [Guide](platforms/flowmusic/README.md) |
 | [FreeMusiers](platforms/freemusiers/README.md) | `ai-music` | 1 official | working | 2026-12-30 | [JSON](platforms/freemusiers/platform.json) · [Guide](platforms/freemusiers/README.md) |
 | [Mixcloud](platforms/mixcloud/README.md) | `streaming` | 2 official | experimental, working | 2026-12-30 | [JSON](platforms/mixcloud/platform.json) · [Guide](platforms/mixcloud/README.md) |
+| [Mozart AI](platforms/mozart/README.md) | `ai-music` | 1 official, 1 unofficial | experimental | 2026-12-30 | [JSON](platforms/mozart/platform.json) · [Guide](platforms/mozart/README.md) |
+| [Mureka](platforms/mureka/README.md) | `ai-music` | 1 unofficial | experimental | 2026-12-30 | [JSON](platforms/mureka/platform.json) · [Guide](platforms/mureka/README.md) |
 | [Rumble](platforms/rumble/README.md) | `streaming` | 2 official | working, experimental | 2026-12-30 | [JSON](platforms/rumble/platform.json) · [Guide](platforms/rumble/README.md) |
 | [SoundCloud](platforms/soundcloud/README.md) | `audio-hosting` | 2 official | working | 2026-12-30 | [JSON](platforms/soundcloud/platform.json) · [Guide](platforms/soundcloud/README.md) |
 | [Souxes](platforms/souxes/README.md) | `ai-music` | 2 official | working | 2026-12-30 | [JSON](platforms/souxes/platform.json) · [Guide](platforms/souxes/README.md) |
 | [Spotify](platforms/spotify/README.md) | `streaming` | 1 official | working | 2026-12-30 | [JSON](platforms/spotify/platform.json) · [Guide](platforms/spotify/README.md) |
 | [Suno](platforms/suno/README.md) | `ai-music` | 1 official, 1 unofficial | working, degraded | 2026-12-30 | [JSON](platforms/suno/platform.json) · [Guide](platforms/suno/README.md) |
+| [Treblo (formerly Sonauto)](platforms/treblo/README.md) | `ai-music` | 1 unofficial | experimental | 2026-12-30 | [JSON](platforms/treblo/platform.json) · [Guide](platforms/treblo/README.md) |
 | [Udio](platforms/udio/README.md) | `ai-music` | 1 official | experimental | 2026-12-30 | [JSON](platforms/udio/platform.json) · [Guide](platforms/udio/README.md) |
 | [YouTube](platforms/youtube/README.md) | `streaming` | 1 official | working | 2026-12-30 | [JSON](platforms/youtube/platform.json) · [Guide](platforms/youtube/README.md) |
 <!-- PLATFORMS_TABLE:END -->

@@ -93,6 +93,70 @@
       ]
     },
     {
+      "slug": "mozart",
+      "name": "Mozart AI",
+      "category": "ai-music",
+      "domains": [
+        "mozartai.com"
+      ],
+      "definitionPath": "platforms/mozart/platform.json",
+      "readmePath": "platforms/mozart/README.md",
+      "methods": [
+        {
+          "id": "official-song-api",
+          "label": "Mozart AI song via the official API",
+          "support": "official",
+          "status": "experimental",
+          "mechanism": "api-proxy",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "medium",
+          "requiresServer": true
+        },
+        {
+          "id": "unofficial-song-audio",
+          "label": "Mozart AI authorized page audio",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "audio-element",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": true
+        }
+      ]
+    },
+    {
+      "slug": "mureka",
+      "name": "Mureka",
+      "category": "ai-music",
+      "domains": [
+        "mureka.ai",
+        "mureka.cn"
+      ],
+      "definitionPath": "platforms/mureka/platform.json",
+      "readmePath": "platforms/mureka/README.md",
+      "methods": [
+        {
+          "id": "unofficial-song-audio",
+          "label": "Mureka authorized song audio",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "audio-element",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": true
+        }
+      ]
+    },
+    {
       "slug": "rumble",
       "name": "Rumble",
       "category": "streaming",
@@ -286,6 +350,32 @@
           "lastVerified": "2026-12-30",
           "legalRisk": "high",
           "requiresServer": false
+        }
+      ]
+    },
+    {
+      "slug": "treblo",
+      "name": "Treblo (formerly Sonauto)",
+      "category": "ai-music",
+      "domains": [
+        "treblo.com",
+        "sonauto.ai"
+      ],
+      "definitionPath": "platforms/treblo/platform.json",
+      "readmePath": "platforms/treblo/README.md",
+      "methods": [
+        {
+          "id": "unofficial-song-audio",
+          "label": "Treblo authorized song audio",
+          "support": "unofficial",
+          "status": "experimental",
+          "mechanism": "audio-element",
+          "entityTypes": [
+            "track"
+          ],
+          "lastVerified": "2026-12-30",
+          "legalRisk": "high",
+          "requiresServer": true
         }
       ]
     },
