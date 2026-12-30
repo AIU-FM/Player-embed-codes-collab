@@ -1,0 +1,119 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "youtube",
+  "name": "YouTube",
+  "homepage": "https://www.youtube.com",
+  "category": "streaming",
+  "domains": [
+    "youtube.com",
+    "m.youtube.com",
+    "youtu.be",
+    "youtube-nocookie.com"
+  ],
+  "docsUrl": "https://developers.google.com/youtube/player_parameters",
+  "tosUrl": "https://www.youtube.com/t/terms",
+  "methods": [
+    {
+      "id": "official-nocookie-iframe",
+      "label": "Official Privacy-Enhanced Embed Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "other"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.|m\\.)?youtube\\.com/watch\\?(?:[^#]*&)?v=(?<id>[a-zA-Z0-9_-]{11})(?:[&#].*)?$",
+          "flags": "i",
+          "notes": "Standard desktop and mobile watch URLs."
+        },
+        {
+          "regex": "^https://youtu\\.be/(?<id>[a-zA-Z0-9_-]{11})(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Short youtu.be share URLs."
+        },
+        {
+          "regex": "^https://(?:www\\.|m\\.)?youtube(?:-nocookie)?\\.com/(?:shorts|embed)/(?<id>[a-zA-Z0-9_-]{11})(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "YouTube Shorts and existing embed URLs."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://www.youtube-nocookie.com/embed/{id}",
+        "htmlTemplate": "<iframe src=\"https://www.youtube-nocookie.com/embed/{id}\" width=\"100%\" height=\"315\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"YouTube player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "315",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://www.youtube-nocookie.com",
+          "https://www.youtube.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "expectedParams": {
+              "id": "dQw4w9WgXcQ"
+            },
+            "expectedEmbedSrc": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "label": "Standard watch URL",
+            "livePreview": true
+          },
+          {
+            "url": "https://youtu.be/dQw4w9WgXcQ",
+            "expectedParams": {
+              "id": "dQw4w9WgXcQ"
+            },
+            "expectedEmbedSrc": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "label": "Short youtu.be URL"
+          },
+          {
+            "url": "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            "expectedParams": {
+              "id": "dQw4w9WgXcQ"
+            },
+            "expectedEmbedSrc": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "label": "YouTube Shorts URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.youtube.com/",
+            "reason": "Homepage is not a video."
+          },
+          {
+            "url": "https://www.youtube.com/results?search_query=ai+music",
+            "reason": "Search results page is not an embeddable video."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Uses YouTube's official privacy-enhanced embed host (www.youtube-nocookie.com). Subject to YouTube Terms of Service and per-video uploader embed permissions.",
+        "tosReference": "https://www.youtube.com/t/terms",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Prefer www.youtube-nocookie.com/embed/{id} (Privacy-Enhanced Mode) to avoid setting tracking cookies before the user presses play.",
+        "Style the iframe with aspect-ratio: 16 / 9; width: 100%; height: auto for responsive widescreen playback.",
+        "Uploaders can disable embedding per video, causing the iframe to display \"Video unavailable — Watch on YouTube\".",
+        "Official oEmbed metadata endpoint: https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D{id}&format=json."
+      ]
+    }
+  ]
+}

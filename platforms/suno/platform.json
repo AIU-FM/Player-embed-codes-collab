@@ -1,0 +1,190 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "suno",
+  "name": "Suno",
+  "homepage": "https://suno.com",
+  "category": "ai-music",
+  "domains": [
+    "suno.com",
+    "suno.ai",
+    "cdn1.suno.ai"
+  ],
+  "tosUrl": "https://suno.com/terms",
+  "methods": [
+    {
+      "id": "official-iframe-track",
+      "label": "Official Song Embed Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?suno\\.(?:com|ai)/(?:@[^/]+/)?(?:song|embed)/(?<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Canonical UUID track URL, @user/song URL, or embed URL on suno.com / suno.ai."
+        },
+        {
+          "regex": "^https://(?:www\\.)?suno\\.(?:com|ai)/(?:song|embed)/(?<id>[a-zA-Z0-9-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Legacy slug-based song or embed URL."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://suno.com/embed/{id}",
+        "htmlTemplate": "<iframe src=\"https://suno.com/embed/{id}\" width=\"100%\" height=\"240\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Suno player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "240",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://suno.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://suno.com/song/b610aa09-57e7-4558-b707-85442c82e8f8",
+            "expectedParams": {
+              "id": "b610aa09-57e7-4558-b707-85442c82e8f8"
+            },
+            "expectedEmbedSrc": "https://suno.com/embed/b610aa09-57e7-4558-b707-85442c82e8f8",
+            "label": "Canonical Suno track URL",
+            "livePreview": true
+          },
+          {
+            "url": "https://suno.com/@kai/song/0b8b2e70-f9c7-4a86-b148-084c7d585785",
+            "expectedParams": {
+              "id": "0b8b2e70-f9c7-4a86-b148-084c7d585785"
+            },
+            "expectedEmbedSrc": "https://suno.com/embed/0b8b2e70-f9c7-4a86-b148-084c7d585785",
+            "label": "Creator-prefixed track URL"
+          },
+          {
+            "url": "https://suno.ai/song/my-song-slug",
+            "expectedParams": {
+              "id": "my-song-slug"
+            },
+            "expectedEmbedSrc": "https://suno.com/embed/my-song-slug",
+            "label": "Legacy suno.ai slug URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://suno.com/",
+            "reason": "Platform homepage is not an embeddable track."
+          },
+          {
+            "url": "https://suno.com/s/KcpgG9uH3RiyRltq",
+            "reason": "Short share URLs do not contain the track UUID and must be redirect-resolved server-side first."
+          },
+          {
+            "url": "https://suno.com/create",
+            "reason": "Song creation app route is not an embeddable track."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Uses Suno's official embed player URL (also returned via Suno's oEmbed endpoint). Standard Suno Terms of Service and creator rights still apply.",
+        "tosReference": "https://suno.com/terms",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Short share links (suno.com/s/<code> and suno.com/c/<code>) redirect to /song/<uuid> and require server-side HTTP redirect resolution before constructing the embed URL.",
+        "Works reliably for cover/remix upload tracks where unofficial direct CDN MP4 links return HTTP 403.",
+        "Strip any autoplay=1 query parameter if you want to prevent automatic playback on load.",
+        "Metadata can be fetched via Suno's oEmbed endpoint at https://studio-api-prod.suno.com/api/oembed?url=<encoded-song-url>."
+      ]
+    },
+    {
+      "id": "unofficial-cdn-mp4",
+      "label": "Unofficial Direct CDN MP4 Stream",
+      "support": "unofficial",
+      "status": "degraded",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "audio-element",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?suno\\.(?:com|ai)/(?:@[^/]+/)?(?:song|embed)/(?<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Extracts song UUID from canonical track URLs."
+        },
+        {
+          "regex": "^https://cdn1\\.suno\\.ai/(?<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.mp4(?:[?#].*)?$",
+          "flags": "i",
+          "notes": "Direct Suno CDN MP4 URL."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://cdn1.suno.ai/{id}.mp4",
+        "htmlTemplate": "<video src=\"https://cdn1.suno.ai/{id}.mp4\" controls playsinline preload=\"none\"></video>",
+        "requiresServer": false
+      },
+      "csp": {
+        "mediaSrc": [
+          "https://cdn1.suno.ai"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://suno.com/song/b610aa09-57e7-4558-b707-85442c82e8f8",
+            "expectedParams": {
+              "id": "b610aa09-57e7-4558-b707-85442c82e8f8"
+            },
+            "expectedEmbedSrc": "https://cdn1.suno.ai/b610aa09-57e7-4558-b707-85442c82e8f8.mp4",
+            "label": "Standard generated track mapped to direct MP4"
+          },
+          {
+            "url": "https://cdn1.suno.ai/b610aa09-57e7-4558-b707-85442c82e8f8.mp4",
+            "expectedParams": {
+              "id": "b610aa09-57e7-4558-b707-85442c82e8f8"
+            },
+            "expectedEmbedSrc": "https://cdn1.suno.ai/b610aa09-57e7-4558-b707-85442c82e8f8.mp4",
+            "label": "Direct CDN MP4 link"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://suno.com/s/KcpgG9uH3RiyRltq",
+            "reason": "Short link must be redirect-resolved to obtain the song UUID."
+          },
+          {
+            "url": "https://cdn1.suno.ai/video_upload_123_processed_video.mp4",
+            "reason": "Cover upload preview loops are 10-second silent clips, not full tracks."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Unofficial direct CDN hotlinking bypasses Suno's official player UI, play counts, and attribution, may violate Suno's Terms of Service, and can fail with HTTP 403 at any time.",
+        "tosReference": "https://suno.com/terms",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Cover and remix upload tracks return HTTP 403 Forbidden on cdn1.suno.ai/{id}.mp4; always check with an HTTP HEAD request (server-side) or attach a media error handler that falls back to https://suno.com/embed/{id}.",
+        "NEVER use og:video or video_cover_url (video_upload_*_processed_video.mp4): it is only a 10-second silent animated cover loop, not the full track.",
+        "Short share links (suno.com/s/<code>, suno.com/c/<code>) require server-side HTTP redirect resolution before extracting the UUID.",
+        "Suno may change CDN hostnames, enforce signed URLs, or block cross-origin Referer headers without warning."
+      ]
+    }
+  ]
+}

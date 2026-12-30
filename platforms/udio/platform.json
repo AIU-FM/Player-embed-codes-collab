@@ -1,0 +1,85 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "udio",
+  "name": "Udio",
+  "homepage": "https://www.udio.com",
+  "category": "ai-music",
+  "domains": [
+    "udio.com"
+  ],
+  "tosUrl": "https://www.udio.com/terms-of-service",
+  "methods": [
+    {
+      "id": "official-iframe-song",
+      "label": "Official Song Embed Iframe",
+      "support": "official",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?udio\\.com/(?:songs|song|embed)/(?<id>[a-zA-Z0-9_-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Canonical /songs/<id>, /song/<id>, or /embed/<id> URL."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://www.udio.com/embed/{id}",
+        "htmlTemplate": "<iframe src=\"https://www.udio.com/embed/{id}\" width=\"100%\" height=\"228\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Udio player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "228",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://www.udio.com",
+          "https://udio.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.udio.com/songs/abc123xyz",
+            "expectedParams": {
+              "id": "abc123xyz"
+            },
+            "expectedEmbedSrc": "https://www.udio.com/embed/abc123xyz",
+            "label": "Canonical song URL format (replace with verified public track ID to enable livePreview)"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.udio.com/",
+            "reason": "Homepage is not a song."
+          },
+          {
+            "url": "https://www.udio.com/create",
+            "reason": "Creation studio route is not an embeddable track."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Uses Udio's official /embed/{id} player URL. Subject to Udio's current Terms of Service and any platform-level playback or embedding restrictions.",
+        "tosReference": "https://www.udio.com/terms-of-service",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Marked experimental with livePreview disabled until verified with a live public Udio track ID.",
+        "Udio's embed availability and playback policies have changed over time; verify live rendering before relying on it in production."
+      ]
+    }
+  ]
+}

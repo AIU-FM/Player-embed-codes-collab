@@ -1,0 +1,165 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "soundcloud",
+  "name": "SoundCloud",
+  "homepage": "https://soundcloud.com",
+  "category": "audio-hosting",
+  "domains": [
+    "soundcloud.com",
+    "m.soundcloud.com",
+    "on.soundcloud.com",
+    "w.soundcloud.com"
+  ],
+  "docsUrl": "https://developers.soundcloud.com/docs/oembed",
+  "tosUrl": "https://soundcloud.com/terms-of-use",
+  "methods": [
+    {
+      "id": "official-iframe-widget",
+      "label": "Official HTML5 Player Widget Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "playlist"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.|m\\.)?soundcloud\\.com/(?<artist>(?!discover$|stream$|upload$|search$|charts$|you$|stations$|settings$|pages$|terms-of-use$|signin$|signup$)[a-zA-Z0-9_-]+)/(?<slug>(?:sets/)?[a-zA-Z0-9_-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Public SoundCloud track and playlist (/sets/) URLs on desktop and mobile hosts."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://w.soundcloud.com/player/?url=https://soundcloud.com/{artist}/{slug}",
+        "htmlTemplate": "<iframe src=\"https://w.soundcloud.com/player/?url=https://soundcloud.com/{artist}/{slug}\" width=\"100%\" height=\"200\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"SoundCloud player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "200",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://w.soundcloud.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://soundcloud.com/forss/flickermood",
+            "expectedParams": {
+              "artist": "forss",
+              "slug": "flickermood"
+            },
+            "expectedEmbedSrc": "https://w.soundcloud.com/player/?url=https://soundcloud.com/forss/flickermood",
+            "label": "Public SoundCloud demo track",
+            "livePreview": true
+          },
+          {
+            "url": "https://m.soundcloud.com/forss/sets/soulhack",
+            "expectedParams": {
+              "artist": "forss",
+              "slug": "sets/soulhack"
+            },
+            "expectedEmbedSrc": "https://w.soundcloud.com/player/?url=https://soundcloud.com/forss/sets/soulhack",
+            "label": "Mobile SoundCloud playlist URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://soundcloud.com/",
+            "reason": "Homepage is not a track or playlist."
+          },
+          {
+            "url": "https://soundcloud.com/discover",
+            "reason": "Discover navigation route is not an embeddable track."
+          },
+          {
+            "url": "https://on.soundcloud.com/abc123",
+            "reason": "Short on.soundcloud.com share URLs require server-side HTTP redirect resolution first."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Official SoundCloud HTML5 player widget (w.soundcloud.com/player). Subject to SoundCloud Terms of Use and per-track embed permissions.",
+        "tosReference": "https://soundcloud.com/terms-of-use",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "URL-encode the full track URL in the ?url= query parameter when building src programmatically (e.g., encodeURIComponent(trackUrl)) to handle special characters safely.",
+        "Short mobile share links on on.soundcloud.com require server-side HTTP redirect resolution to get the canonical soundcloud.com/<artist>/<track> URL.",
+        "Recommended height is 166px to 200px for single tracks and 300px to 450px for playlists (/sets/).",
+        "Private/secret share links (containing /s-<token>) are better embedded via the official oEmbed endpoint so the secret token is preserved accurately."
+      ]
+    },
+    {
+      "id": "official-oembed",
+      "label": "Official SoundCloud oEmbed API",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "playlist",
+        "profile"
+      ],
+      "mechanism": "oembed",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.|m\\.)?soundcloud\\.com/(?<artist>(?!discover$|stream$|upload$|search$|charts$|you$|stations$|settings$|pages$|terms-of-use$|signin$|signup$)[a-zA-Z0-9_-]+)/(?<slug>(?:sets/)?[a-zA-Z0-9_-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Pass URL-encoded SoundCloud resource URL to https://soundcloud.com/oembed?format=json&url=..."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<!-- Fetch JSON from https://soundcloud.com/oembed?format=json&url=https%3A%2F%2Fsoundcloud.com%2F{artist}%2F{slug} and render the returned iframe src safely -->",
+        "oembedEndpoint": "https://soundcloud.com/oembed",
+        "requiresServer": true
+      },
+      "csp": {
+        "frameSrc": [
+          "https://w.soundcloud.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://soundcloud.com/forss/flickermood",
+            "expectedParams": {
+              "artist": "forss",
+              "slug": "flickermood"
+            },
+            "label": "Track metadata and embed discovery via oEmbed"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://soundcloud.com/stream",
+            "reason": "User stream page is not embeddable."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Official SoundCloud oEmbed API documented by SoundCloud. Subject to SoundCloud Terms of Use.",
+        "tosReference": "https://soundcloud.com/terms-of-use",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Fetch server-side to avoid browser CORS failures and cache responses to avoid rate limits.",
+        "oEmbed title often comes formatted as \"<Track> by <Artist>\" alongside author_name."
+      ]
+    }
+  ]
+}

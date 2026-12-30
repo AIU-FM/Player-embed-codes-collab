@@ -1,0 +1,174 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "souxes",
+  "name": "Souxes",
+  "homepage": "https://souxes.com",
+  "category": "ai-music",
+  "domains": [
+    "souxes.com",
+    "share.souxes.com",
+    "souxes.lovable.app"
+  ],
+  "methods": [
+    {
+      "id": "official-iframe",
+      "label": "Official Embed Iframe (Track, Release, Playlist, Podcast, Audiobook)",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "album",
+        "playlist",
+        "other"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:(?:www|share)\\.)?(?:souxes\\.com|souxes\\.lovable\\.app)/(?:embed/)?(?<entityType>release|track|show|episode|book|chapter|playlist|system_playlist)/(?<id>[A-Za-z0-9_-]{1,64})(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Canonical share or embed URL for tracks, releases, playlists, system_playlists, shows, episodes, books, and chapters."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://souxes.com/embed/{entityType}/{id}",
+        "htmlTemplate": "<iframe src=\"https://souxes.com/embed/{entityType}/{id}\" width=\"100%\" height=\"340\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Souxes player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "340",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://souxes.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://souxes.com/track/993473e0-1612-4d60-90db-8bf4dd042f3e",
+            "expectedParams": {
+              "entityType": "track",
+              "id": "993473e0-1612-4d60-90db-8bf4dd042f3e"
+            },
+            "expectedEmbedSrc": "https://souxes.com/embed/track/993473e0-1612-4d60-90db-8bf4dd042f3e",
+            "label": "Souxes track UUID URL",
+            "livePreview": true
+          },
+          {
+            "url": "https://www.souxes.com/release/5666cb5c-67e5-4e49-8248-3f89e07e97a2",
+            "expectedParams": {
+              "entityType": "release",
+              "id": "5666cb5c-67e5-4e49-8248-3f89e07e97a2"
+            },
+            "expectedEmbedSrc": "https://souxes.com/embed/release/5666cb5c-67e5-4e49-8248-3f89e07e97a2",
+            "label": "Souxes release URL"
+          },
+          {
+            "url": "https://souxes.lovable.app/embed/track/abc123",
+            "expectedParams": {
+              "entityType": "track",
+              "id": "abc123"
+            },
+            "expectedEmbedSrc": "https://souxes.com/embed/track/abc123",
+            "label": "Legacy souxes.lovable.app embed URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://souxes.com/discover",
+            "reason": "Discover browse page is not an embeddable entity."
+          },
+          {
+            "url": "https://souxes.com/",
+            "reason": "Homepage is not embeddable."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Uses Souxes' official /embed/{entityType}/{id} player endpoint. Platform Terms of Service and creator copyrights still apply.",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Recommended iframe height is 340px (minimum 220px) so artwork and tracklist controls do not clip.",
+        "Release, show, and book URLs may include ?track=<itemId> or ?item=<itemId>; forward that value as ?item=<itemId> on the embed URL to pre-select the specific track/episode/chapter.",
+        "Souxes is a client-rendered SPA: fetching page HTML server-side returns the generic title \"Souxes — Stream Music, Podcasts & Audiobooks\" instead of per-track metadata."
+      ]
+    },
+    {
+      "id": "official-iframe-system-playlist",
+      "label": "Official System Playlist Embed Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "playlist"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:(?:www|share)\\.)?(?:souxes\\.com|souxes\\.lovable\\.app)/(?:embed/)?playlist/system/(?<id>[A-Za-z0-9_-]{1,64})(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Rewrites /playlist/system/<id> share URLs to /embed/system_playlist/<id>."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://souxes.com/embed/system_playlist/{id}",
+        "htmlTemplate": "<iframe src=\"https://souxes.com/embed/system_playlist/{id}\" width=\"100%\" height=\"340\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Souxes playlist player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "340",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://souxes.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://souxes.com/playlist/system/latest-20",
+            "expectedParams": {
+              "id": "latest-20"
+            },
+            "expectedEmbedSrc": "https://souxes.com/embed/system_playlist/latest-20",
+            "label": "System playlist share URL",
+            "livePreview": true
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://souxes.com/playlist/",
+            "reason": "Missing system playlist ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Uses Souxes' official system_playlist embed route. Platform Terms of Service and creator copyrights still apply.",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Share URLs use the two-segment path /playlist/system/<id>, whereas the embed route requires /embed/system_playlist/<id>."
+      ]
+    }
+  ]
+}

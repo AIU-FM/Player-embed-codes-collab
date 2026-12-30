@@ -1,0 +1,104 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "spotify",
+  "name": "Spotify",
+  "homepage": "https://open.spotify.com",
+  "category": "streaming",
+  "domains": [
+    "open.spotify.com",
+    "spotify.link"
+  ],
+  "docsUrl": "https://developer.spotify.com/documentation/embeds",
+  "tosUrl": "https://developer.spotify.com/terms",
+  "methods": [
+    {
+      "id": "official-iframe",
+      "label": "Official Embed Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track",
+        "album",
+        "playlist",
+        "profile",
+        "other"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://open\\.spotify\\.com/(?:intl-[a-z0-9-]+/)?(?:embed/)?(?<type>track|album|playlist|episode|show|artist)/(?<id>[a-zA-Z0-9]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Canonical and localized (/intl-<locale>/) open.spotify.com URLs."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://open.spotify.com/embed/{type}/{id}",
+        "htmlTemplate": "<iframe src=\"https://open.spotify.com/embed/{type}/{id}\" width=\"100%\" height=\"232\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Spotify player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "232",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://open.spotify.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://open.spotify.com/intl-de/track/3SROKeeIVhB9Yn4o3vUYgL?si=d94391e491e74aa6",
+            "expectedParams": {
+              "type": "track",
+              "id": "3SROKeeIVhB9Yn4o3vUYgL"
+            },
+            "expectedEmbedSrc": "https://open.spotify.com/embed/track/3SROKeeIVhB9Yn4o3vUYgL",
+            "label": "Localized Spotify track URL (/intl-de/)",
+            "livePreview": true
+          },
+          {
+            "url": "https://open.spotify.com/track/3SROKeeIVhB9Yn4o3vUYgL",
+            "expectedParams": {
+              "type": "track",
+              "id": "3SROKeeIVhB9Yn4o3vUYgL"
+            },
+            "expectedEmbedSrc": "https://open.spotify.com/embed/track/3SROKeeIVhB9Yn4o3vUYgL",
+            "label": "Canonical Spotify track URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://open.spotify.com/",
+            "reason": "Homepage is not embeddable."
+          },
+          {
+            "url": "https://spotify.link/abc123",
+            "reason": "Short spotify.link share URLs require server-side HTTP redirect resolution first."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Official Spotify Embed iframe documented in Spotify Developer Docs. Subject to Spotify Developer Terms (no altering or obscuring Spotify branding).",
+        "tosReference": "https://developer.spotify.com/terms",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Localized share URLs contain an /intl-<locale>/ segment (e.g., /intl-de/track/...) which must be stripped when building /embed/{type}/{id}.",
+        "Short share links on spotify.link do not include the entity type or ID and require server-side HTTP redirect resolution before embedding.",
+        "Recommended height is 152px (compact track) to 232px (standard track) or 352px (albums/playlists).",
+        "Include encrypted-media in the iframe allow attribute; visitors not logged into Spotify hear 30-second previews.",
+        "Official oEmbed endpoint (https://open.spotify.com/oembed?url=...) returns title and embed HTML, but does not return artist name as a separate JSON field."
+      ]
+    }
+  ]
+}

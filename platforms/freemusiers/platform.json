@@ -1,0 +1,107 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "freemusiers",
+  "name": "FreeMusiers",
+  "homepage": "https://freemusiers.fm",
+  "category": "ai-music",
+  "domains": [
+    "freemusiers.fm",
+    "freemusiers.com"
+  ],
+  "methods": [
+    {
+      "id": "official-iframe-visualizer",
+      "label": "Official Visualizer Embed Iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": true,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?freemusiers\\.(?:fm|com)/(?:track|song|embed)/(?<id>[a-zA-Z0-9-]+)(?:[/?#].*)?$",
+          "flags": "i",
+          "notes": "Canonical track, song, or embed path across freemusiers.fm and freemusiers.com."
+        },
+        {
+          "regex": "^https://(?:www\\.)?freemusiers\\.(?:fm|com)/embed\\.html\\?(?:[^#]*&)?track=(?<id>[a-zA-Z0-9-]+)(?:[&#].*)?$",
+          "flags": "i",
+          "notes": "Direct embed.html URL with track query parameter."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://freemusiers.fm/embed.html?track={id}&layout=visualizer",
+        "htmlTemplate": "<iframe src=\"https://freemusiers.fm/embed.html?track={id}&layout=visualizer\" width=\"100%\" height=\"260\" frameborder=\"0\" loading=\"lazy\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"FreeMusiers player\"></iframe>",
+        "defaultWidth": "100%",
+        "defaultHeight": "260",
+        "iframeAllow": [
+          "autoplay",
+          "clipboard-write",
+          "encrypted-media",
+          "fullscreen",
+          "picture-in-picture"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://freemusiers.fm"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://freemusiers.fm/track/7135bd5c-5c4e-4fbe-b2fc-e106661aa81d",
+            "expectedParams": {
+              "id": "7135bd5c-5c4e-4fbe-b2fc-e106661aa81d"
+            },
+            "expectedEmbedSrc": "https://freemusiers.fm/embed.html?track=7135bd5c-5c4e-4fbe-b2fc-e106661aa81d&layout=visualizer",
+            "label": "FreeMusiers .fm track URL",
+            "livePreview": true
+          },
+          {
+            "url": "https://freemusiers.com/track/7135bd5c-5c4e-4fbe-b2fc-e106661aa81d",
+            "expectedParams": {
+              "id": "7135bd5c-5c4e-4fbe-b2fc-e106661aa81d"
+            },
+            "expectedEmbedSrc": "https://freemusiers.fm/embed.html?track=7135bd5c-5c4e-4fbe-b2fc-e106661aa81d&layout=visualizer",
+            "label": "FreeMusiers .com track URL"
+          },
+          {
+            "url": "https://freemusiers.fm/embed.html?track=7135bd5c-5c4e-4fbe-b2fc-e106661aa81d",
+            "expectedParams": {
+              "id": "7135bd5c-5c4e-4fbe-b2fc-e106661aa81d"
+            },
+            "expectedEmbedSrc": "https://freemusiers.fm/embed.html?track=7135bd5c-5c4e-4fbe-b2fc-e106661aa81d&layout=visualizer",
+            "label": "Direct embed.html query URL"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://freemusiers.fm/",
+            "reason": "Homepage is not a track."
+          },
+          {
+            "url": "https://freemusiers.fm/embed.html",
+            "reason": "Missing required track query parameter."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Official embed player and oEmbed API provided by FreeMusiers. Creator track copyrights and platform Terms of Service still apply.",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "Use a minimum height of 200px (260px recommended) for layout=visualizer.",
+        "Append &autoplay=1 only when user interaction triggered playback; strip autoplay=1 on initial passive render.",
+        "The embed iframe posts window.postMessage events with { source: \"freemusiers-embed\", event: \"play\" | \"pause\" | \"ended\", currentTime, duration } for playlist auto-advance and state sync.",
+        "Official oEmbed metadata is available at https://freemusiers.com/api/oembed?url=<encoded>&format=json (with fallback JSON endpoint https://freemusiers.fm/api/track/<id>)."
+      ]
+    }
+  ]
+}
