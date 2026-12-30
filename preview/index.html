@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music Player Embed Codes — Live Preview</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <div class="header-top">
+          <div>
+            <p class="eyebrow">AIU-FM Community Reference</p>
+            <h1>Player Embed Codes Collab</h1>
+          </div>
+          <nav class="header-links" aria-label="Repository links">
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/AIU-FM/Player-embed-codes-collab"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub Repo</a
+            >
+            <a
+              class="btn btn-primary"
+              href="https://github.com/AIU-FM/Player-embed-codes-collab/blob/main/agent-guides/contribute-from-repo.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Contribute via Agent</a
+            >
+          </nav>
+        </div>
+        <p class="subtitle">
+          Structured, agent-friendly embed references, gotchas, and legal notes for AI music and audio platforms.
+          Load live examples below to verify what works in your browser today.
+        </p>
+        <div class="disclaimer" role="note">
+          <strong>Disclaimer:</strong> Repository docs and snippets are dedicated to the public domain
+          (<code>CC0-1.0</code>), but each platform's Terms of Service and embedded media copyrights apply
+          separately. Methods marked <strong>Unofficial</strong> are documented for interoperability research and
+          carry elevated legal/breakage risk. This is not legal advice.
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="controls" aria-label="Filter platforms">
+        <label class="control">
+          <span>Search</span>
+          <input
+            id="search"
+            type="search"
+            placeholder="Platform name, slug, or domain..."
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="control">
+          <span>Support</span>
+          <select id="support-filter">
+            <option value="all">All (Official &amp; Unofficial)</option>
+            <option value="official">Official only</option>
+            <option value="unofficial">Unofficial only</option>
+          </select>
+        </label>
+
+        <label class="control">
+          <span>Status</span>
+          <select id="status-filter">
+            <option value="all">All statuses</option>
+            <option value="working">Working</option>
+            <option value="degraded">Degraded</option>
+            <option value="experimental">Experimental</option>
+            <option value="broken">Broken</option>
+          </select>
+        </label>
+
+        <div class="control control-action">
+          <button id="load-all-btn" type="button" class="btn btn-secondary">
+            Load All Live Embeds
+          </button>
+        </div>
+      </section>
+
+      <p id="result-summary" class="result-summary" aria-live="polite">Loading catalog...</p>
+      <div id="catalog" class="catalog"></div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          Maintained by the AI music developer community at
+          <a
+            href="https://github.com/AIU-FM/Player-embed-codes-collab"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AIU-FM/Player-embed-codes-collab</a
+          >.
+          See
+          <a
+            href="https://github.com/AIU-FM/Player-embed-codes-collab/blob/main/AGENTS.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AGENTS.md</a
+          >
+          for AI agent workflows.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
