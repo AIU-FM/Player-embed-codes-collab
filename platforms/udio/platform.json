@@ -22,7 +22,7 @@
       "renderableInPreview": false,
       "urlPatterns": [
         {
-          "regex": "^https://(?:www\\.)?udio\\.com/(?:songs|song|embed)/(?<id>[a-zA-Z0-9_-]+)(?:[/?#].*)?$",
+          "regex": "^https://(?:www\\.)?udio\\.com/(?:songs|song|embed)/(?<id>[A-Za-z0-9_-]+)/?(?:[?#][^\\s]*)?$",
           "flags": "i",
           "notes": "Canonical /songs/<id>, /song/<id>, or /embed/<id> URL."
         }
@@ -51,12 +51,12 @@
       "examples": {
         "valid": [
           {
-            "url": "https://www.udio.com/songs/abc123xyz",
+            "url": "https://www.udio.com/songs/vugjzXZBL67eZ1UFiWppAg",
             "expectedParams": {
-              "id": "abc123xyz"
+              "id": "vugjzXZBL67eZ1UFiWppAg"
             },
-            "expectedEmbedSrc": "https://www.udio.com/embed/abc123xyz",
-            "label": "Canonical song URL format (replace with verified public track ID to enable livePreview)"
+            "expectedEmbedSrc": "https://www.udio.com/embed/vugjzXZBL67eZ1UFiWppAg",
+            "livePreview": false
           }
         ],
         "invalid": [
@@ -67,6 +67,10 @@
           {
             "url": "https://www.udio.com/create",
             "reason": "Creation studio route is not an embeddable track."
+          },
+          {
+            "url": "https://www.udio.com/songs/vugjzXZBL67eZ1UFiWppAg/extra",
+            "reason": "Unexpected path after track ID."
           }
         ]
       },
@@ -77,8 +81,71 @@
         "requiresAttribution": true
       },
       "gotchas": [
-        "Marked experimental with livePreview disabled until verified with a live public Udio track ID.",
+        "Live preview remains disabled until framing and playback are verified in a browser.",
         "Udio's embed availability and playback policies have changed over time; verify live rendering before relying on it in production."
+      ]
+    },
+    {
+      "id": "track-card",
+      "label": "Server-resolved track card",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "api-proxy",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?udio\\.com/(?:songs|song|embed)/(?<id>[A-Za-z0-9_-]+)/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Canonical /songs/<id>, /song/<id>, or /embed/<id> URL."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<article data-track-id=\"{id}\"><img alt=\"\" hidden><h3></h3><pre></pre></article>",
+        "requiresServer": true
+      },
+      "csp": {
+        "imgSrc": [
+          "https://udio.com",
+          "https://www.udio.com",
+          "https://imagedelivery.net",
+          "https://*.imagedelivery.net"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.udio.com/songs/vugjzXZBL67eZ1UFiWppAg",
+            "expectedParams": {
+              "id": "vugjzXZBL67eZ1UFiWppAg"
+            },
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.udio.com/",
+            "reason": "Homepage is not a song."
+          },
+          {
+            "url": "https://www.udio.com/create",
+            "reason": "Creation studio route is not an embeddable track."
+          },
+          {
+            "url": "https://www.udio.com/songs/vugjzXZBL67eZ1UFiWppAg/extra",
+            "reason": "Unexpected path after track ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Parsing public page state may be restricted by provider terms. Check permission for artwork and lyrics. No audio redistribution is implied."
+      },
+      "gotchas": [
+        "The separate card reads public song metadata. Loading a cross-origin player does not expose its playback state."
       ]
     }
   ]

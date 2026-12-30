@@ -13,7 +13,7 @@
   "methods": [
     {
       "id": "unofficial-song-audio",
-      "label": "Treblo authorized song audio",
+      "label": "Treblo authorized / server-resolved song audio",
       "support": "unofficial",
       "status": "experimental",
       "lastVerified": "2026-12-30",
@@ -26,7 +26,7 @@
         {
           "regex": "^https://(?:www\\.)?(?:treblo\\.com|sonauto\\.ai)/song/(?<id>[A-Za-z0-9_-]{4,100})/?(?:[?#][^\\s]*)?$",
           "flags": "i",
-          "notes": "Use the captured ID on treblo.com for both domains. Strip tracking fields. Player resolution requires separate authorization."
+          "notes": "Use the captured ID on treblo.com for both domains (lowercase UUIDs before comparison). Strip tracking fields. Resolution requires backend authorization."
         }
       ],
       "embed": {
@@ -38,8 +38,13 @@
           "'self'",
           "https://scdn.treblo.com",
           "https://cdn.treblo.com",
+          "https://treblo.com",
           "https://scdn.sonauto.ai",
           "https://cdn.sonauto.ai"
+        ],
+        "imgSrc": [
+          "https://cdn.treblo.com",
+          "https://treblo.com"
         ]
       },
       "examples": {
@@ -64,6 +69,13 @@
               "id": "6d32fee7-9753-4fdb-ae80-e020a9e7f620"
             },
             "label": "Treblo redirect destination"
+          },
+          {
+            "url": "https://treblo.com/song/bb940013-0656-47f2-acfe-f8ec4069ff20",
+            "expectedParams": {
+              "id": "bb940013-0656-47f2-acfe-f8ec4069ff20"
+            },
+            "livePreview": false
           }
         ],
         "invalid": [
@@ -84,6 +96,10 @@
             "reason": "Song editor."
           },
           {
+            "url": "https://treblo.com/song/bb940013-0656-47f2-acfe-f8ec4069ff20/extra",
+            "reason": "Unexpected path after track ID."
+          },
+          {
             "url": "https://sonauto.ai.example.org/song/6d32fee7-9753-4fdb-ae80-e020a9e7f620",
             "reason": "Unrelated domain."
           }
@@ -91,13 +107,14 @@
       },
       "legal": {
         "risk": "high",
-        "summary": "Treblo restricts automated access and unauthorized framing or linking. Public metadata does not authorize scraping, audio hotlinking or rebroadcast. Use only with permission.",
+        "summary": "Treblo restricts automated access and unauthorized framing or linking. Public page metadata does not authorize scraping, audio hotlinking, lyric display, or rebroadcast. Use only with permission.",
         "tosReference": "https://treblo.com/tos"
       },
       "gotchas": [
-        "Both share domains can name the same song. Normalize before checking for duplicates.",
+        "Both share domains (treblo.com and sonauto.ai) can name the same song. Normalize before checking for duplicates.",
         "A public song UUID does not establish ownership of a generation task. Use a known task mapping only.",
-        "Stop on a challenge or missing permission. Request an approved file if no single recording is available."
+        "Resolve the track at cue time and filter conservatively: a cover video or HLS manifest is not a progressive audio file.",
+        "Stop on an HTTP 403/challenge or missing permission. Request an approved file if no single recording is available."
       ]
     }
   ]

@@ -47,7 +47,14 @@
             "expectedParams": {
               "id": "156543356043266"
             },
-            "label": "BREAK TIME · NEO SEO (published song ID)"
+            "label": "BREAK TIME · NEO SEO (published numeric song ID)"
+          },
+          {
+            "url": "https://www.mureka.ai/song-detail/XLL3XwWHoZ18eaPH8LX99r",
+            "expectedParams": {
+              "id": "XLL3XwWHoZ18eaPH8LX99r"
+            },
+            "label": "Share key song-detail link"
           }
         ],
         "invalid": [
@@ -83,6 +90,72 @@
         "A song ID, a generation task ID and a share key can all differ. Compare IDs as strings.",
         "Recommendations can expose other recordings. Require an exact match and one unambiguous audio source.",
         "Some bylines contain an email address. Use an approved public display name instead."
+      ]
+    },
+    {
+      "id": "track-card",
+      "label": "Server-resolved track card",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "api-proxy",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mureka\\.(?:ai|cn)/song-detail/(?<id>[A-Za-z0-9_-]{8,64})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Ignore query and fragment. Preserve ID case."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<article data-track-id=\"{id}\"><img alt=\"\" hidden><h3></h3><pre></pre></article>",
+        "requiresServer": true
+      },
+      "csp": {
+        "imgSrc": [
+          "https://static-cos.mureka.ai",
+          "https://static-cos.mureka.cn"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.mureka.ai/song-detail/XLL3XwWHoZ18eaPH8LX99r",
+            "expectedParams": {
+              "id": "XLL3XwWHoZ18eaPH8LX99r"
+            },
+            "livePreview": false
+          },
+          {
+            "url": "https://www.mureka.ai/song-detail/156543356043266",
+            "expectedParams": {
+              "id": "156543356043266"
+            },
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.mureka.ai/",
+            "reason": "Missing track path."
+          },
+          {
+            "url": "https://www.mureka.ai/song-detail/XLL3XwWHoZ18eaPH8LX99r/extra",
+            "reason": "Unexpected path after track ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Parsing public page state may be restricted by provider terms. Check permission for artwork and lyrics. No audio redistribution is implied.",
+        "tosReference": "https://www.mureka.ai/terms"
+      },
+      "gotchas": [
+        "Metadata only in a browser. Desktop hosts run the provider page in a separate webview to play audio.",
+        "Never feed the song page or a guessed og:audio value directly into an audio element."
       ]
     }
   ]

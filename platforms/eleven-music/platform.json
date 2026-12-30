@@ -1,0 +1,133 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "eleven-music",
+  "name": "Eleven Music",
+  "homepage": "https://elevenmusic.io",
+  "category": "ai-music",
+  "domains": [
+    "elevenmusic.io"
+  ],
+  "methods": [
+    {
+      "id": "track-iframe",
+      "label": "Track iframe candidate",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://elevenmusic\\.io/(?:embed/)?tracks/(?<id>[A-Za-z0-9_-]{8,64})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Ignore query and fragment. Preserve ID case."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://elevenmusic.io/embed/tracks/{id}",
+        "defaultWidth": "100%",
+        "defaultHeight": "200",
+        "iframeAllow": [
+          "autoplay"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "htmlTemplate": "<iframe src=\"https://elevenmusic.io/embed/tracks/{id}\" width=\"100%\" height=\"200\" loading=\"lazy\" allow=\"autoplay\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Eleven Music player\"></iframe>",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://elevenmusic.io"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://elevenmusic.io/tracks/PE6jCHEP77opkPWV",
+            "expectedParams": {
+              "id": "PE6jCHEP77opkPWV"
+            },
+            "expectedEmbedSrc": "https://elevenmusic.io/embed/tracks/PE6jCHEP77opkPWV",
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://elevenmusic.io/",
+            "reason": "Missing track path."
+          },
+          {
+            "url": "https://elevenmusic.io/tracks/PE6jCHEP77opkPWV/extra",
+            "reason": "Unexpected path after track ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Undocumented embed and public page data can change. Confirm framing and display permissions and respect locked lyrics."
+      },
+      "gotchas": [
+        "A successful frame load cannot confirm playback. Track pages may include other songs and HLS media."
+      ]
+    },
+    {
+      "id": "track-card",
+      "label": "Server-resolved track card",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "api-proxy",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://elevenmusic\\.io/(?:embed/)?tracks/(?<id>[A-Za-z0-9_-]{8,64})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Ignore query and fragment. Preserve ID case."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<article data-track-id=\"{id}\"><img alt=\"\" hidden><h3></h3><pre></pre></article>",
+        "requiresServer": true
+      },
+      "csp": {
+        "imgSrc": [
+          "https://cdn.elevenmusic.io",
+          "https://elevenmusic.io"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://elevenmusic.io/tracks/PE6jCHEP77opkPWV",
+            "expectedParams": {
+              "id": "PE6jCHEP77opkPWV"
+            },
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://elevenmusic.io/",
+            "reason": "Missing track path."
+          },
+          {
+            "url": "https://elevenmusic.io/tracks/PE6jCHEP77opkPWV/extra",
+            "reason": "Unexpected path after track ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Parsing public page state may be restricted by provider terms. Check permission for artwork and lyrics. No audio redistribution is implied."
+      },
+      "gotchas": [
+        "Only use the record matching the share ID. Skip locked lyrics and ignore the duration of the animated cover."
+      ]
+    }
+  ]
+}
