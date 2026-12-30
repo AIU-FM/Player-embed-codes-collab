@@ -1,0 +1,175 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "mozart",
+  "name": "Mozart AI",
+  "homepage": "https://mozartai.com",
+  "category": "ai-music",
+  "domains": [
+    "mozartai.com"
+  ],
+  "docsUrl": "https://mozartai.com/developers/docs/reference/songs-download",
+  "tosUrl": "https://mozartai.com/terms-of-service",
+  "methods": [
+    {
+      "id": "official-song-api",
+      "label": "Mozart AI song via the official API",
+      "support": "official",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "api-proxy",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mozartai\\.com/song/(?<id>[A-Za-z0-9_-]{4,100})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Use the case-sensitive song ID on the server. The API returns a temporary URL. The audio element has no static src."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<audio controls preload=\"none\" data-song-id=\"{id}\" aria-label=\"Mozart AI song via the official API\"></audio>",
+        "requiresServer": true
+      },
+      "csp": {
+        "mediaSrc": [
+          "'self'"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://mozartai.com/song/w3YZQ8Rr6z0gy5n2je7k?utm_source=share&utm_medium=copy_link",
+            "expectedParams": {
+              "id": "w3YZQ8Rr6z0gy5n2je7k"
+            },
+            "label": "Tenterhooks · mixed-case song ID"
+          },
+          {
+            "url": "https://mozartai.com/song/305a6402-5121-4251-b8e0-fd51354ea90e",
+            "expectedParams": {
+              "id": "305a6402-5121-4251-b8e0-fd51354ea90e"
+            },
+            "label": "The Last Night Before the End · UUID"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://mozartai.com/",
+            "reason": "Homepage."
+          },
+          {
+            "url": "https://mozartai.com/song/",
+            "reason": "Missing song ID."
+          },
+          {
+            "url": "https://mozartai.com/song/w3YZQ8Rr6z0gy5n2je7k/edit",
+            "reason": "Song editor."
+          },
+          {
+            "url": "https://mozartai.com/developers/docs",
+            "reason": "Documentation path."
+          },
+          {
+            "url": "https://mozartai.com@other.example/song/w3YZQ8Rr6z0gy5n2je7k",
+            "reason": "User info is not a host."
+          },
+          {
+            "url": "https://mozartai.com/s/w3YZQ8Rr6z0gy5n2je7k",
+            "reason": "Resolve short links to a verified canonical song before calling this API."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "medium",
+        "summary": "Use the documented API only within an authorized application. Respect API scopes, rate limits and recording rights. Do not expose a general-purpose API relay.",
+        "tosReference": "https://mozartai.com/api-terms"
+      },
+      "gotchas": [
+        "Only the server may hold credentials. Check that metadata identifies the requested public, ready song and that the use is authorized.",
+        "Reuse a valid recording URL until expiry. Keep signed URLs out of public queue exports, logs and examples.",
+        "The song page itself blocks cross-origin framing. No iframe or JavaScript playback bridge is assumed."
+      ]
+    },
+    {
+      "id": "unofficial-song-audio",
+      "label": "Mozart AI authorized page audio",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "audio-element",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mozartai\\.com/(?:song|s)/(?<id>[A-Za-z0-9_-]{4,100})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Recognize a page reference only. Require a verified public canonical song before matching any recording."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<audio controls preload=\"none\" data-song-id=\"{id}\" aria-label=\"Mozart AI authorized page audio\"></audio>",
+        "requiresServer": true
+      },
+      "csp": {
+        "mediaSrc": [
+          "'self'",
+          "https://mozart-assets.b-cdn.net"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://mozartai.com/song/w3YZQ8Rr6z0gy5n2je7k?utm_source=share&utm_medium=copy_link",
+            "expectedParams": {
+              "id": "w3YZQ8Rr6z0gy5n2je7k"
+            },
+            "label": "Tenterhooks · mixed-case song ID"
+          },
+          {
+            "url": "https://mozartai.com/song/305a6402-5121-4251-b8e0-fd51354ea90e",
+            "expectedParams": {
+              "id": "305a6402-5121-4251-b8e0-fd51354ea90e"
+            },
+            "label": "The Last Night Before the End · UUID"
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://mozartai.com/",
+            "reason": "Homepage."
+          },
+          {
+            "url": "https://mozartai.com/song/",
+            "reason": "Missing song ID."
+          },
+          {
+            "url": "https://mozartai.com/song/w3YZQ8Rr6z0gy5n2je7k/edit",
+            "reason": "Song editor."
+          },
+          {
+            "url": "https://mozartai.com/developers/docs",
+            "reason": "Documentation path."
+          },
+          {
+            "url": "https://mozartai.com@other.example/song/w3YZQ8Rr6z0gy5n2je7k",
+            "reason": "User info is not a host."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Mozart restricts automated extraction. Undocumented page data and CDN links carry scraping, expiry and copyright risks. This method requires explicit authorization.",
+        "tosReference": "https://mozartai.com/terms-of-service"
+      },
+      "gotchas": [
+        "Never fall back to page extraction after an API permission denial. Prefer the official API.",
+        "A short reference may differ from the canonical song ID. Preserve letter case.",
+        "Several audio references can belong to edits or source material. Never select the first URL on the page."
+      ]
+    }
+  ]
+}
