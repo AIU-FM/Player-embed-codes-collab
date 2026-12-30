@@ -1,0 +1,68 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "mureka",
+  "name": "Mureka",
+  "homepage": "https://www.mureka.ai",
+  "category": "ai-music",
+  "domains": [
+    "mureka.ai"
+  ],
+  "methods": [
+    {
+      "id": "track-card",
+      "label": "Server-resolved track card",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "api-proxy",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?mureka\\.ai/song-detail/(?<id>[A-Za-z0-9_-]{8,64})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Ignore query and fragment. Preserve ID case."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<article data-track-id=\"{id}\"><img alt=\"\" hidden><h3></h3><pre></pre></article>",
+        "requiresServer": true
+      },
+      "csp": {
+        "imgSrc": [
+          "https://static-cos.mureka.ai"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://www.mureka.ai/song-detail/XLL3XwWHoZ18eaPH8LX99r",
+            "expectedParams": {
+              "id": "XLL3XwWHoZ18eaPH8LX99r"
+            },
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://www.mureka.ai/",
+            "reason": "Missing track path."
+          },
+          {
+            "url": "https://www.mureka.ai/song-detail/XLL3XwWHoZ18eaPH8LX99r/extra",
+            "reason": "Unexpected path after track ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Parsing public page state may be restricted by provider terms. Check permission for artwork and lyrics. No audio redistribution is implied."
+      },
+      "gotchas": [
+        "Metadata only in a browser. The desktop player runs the provider page in a separate webview."
+      ]
+    }
+  ]
+}

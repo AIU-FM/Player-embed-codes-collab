@@ -1,0 +1,73 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "treblo",
+  "name": "Treblo",
+  "homepage": "https://treblo.com",
+  "category": "ai-music",
+  "domains": [
+    "treblo.com"
+  ],
+  "methods": [
+    {
+      "id": "public-track-audio",
+      "label": "Public track audio",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2026-12-30",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "audio-element",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?:www\\.)?treblo\\.com/song/(?<id>[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/?(?:[?#][^\\s]*)?$",
+          "flags": "i",
+          "notes": "Ignore query and fragment. Normalize UUID to lowercase."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<audio controls preload=\"none\" data-track-id=\"{id}\"></audio>",
+        "requiresServer": true
+      },
+      "csp": {
+        "mediaSrc": [
+          "https://cdn.treblo.com",
+          "https://treblo.com"
+        ],
+        "imgSrc": [
+          "https://cdn.treblo.com",
+          "https://treblo.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://treblo.com/song/bb940013-0656-47f2-acfe-f8ec4069ff20",
+            "expectedParams": {
+              "id": "bb940013-0656-47f2-acfe-f8ec4069ff20"
+            },
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://treblo.com/",
+            "reason": "Missing track path."
+          },
+          {
+            "url": "https://treblo.com/song/bb940013-0656-47f2-acfe-f8ec4069ff20/extra",
+            "reason": "Unexpected path after track ID."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "high",
+        "summary": "Only use media the publisher permits for embedding. Public page metadata does not grant hotlinking or lyric display rights."
+      },
+      "gotchas": [
+        "Resolve the track at cue time. A cover video or HLS manifest is not a progressive audio file."
+      ]
+    }
+  ]
+}
