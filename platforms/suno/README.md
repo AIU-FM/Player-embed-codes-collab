@@ -56,6 +56,34 @@ Suno is an AI music generation platform hosting tracks across `suno.com` and leg
 - **Unofficial CDN MP4:** Hotlinking `cdn1.suno.ai` directly bypasses Suno's official player UI, analytics, and attribution and may violate Suno's Terms of Service. Use only if you have evaluated the legal and operational risks; prefer the official iframe whenever possible.
 - *Reminder: This documentation is community-maintained technical guidance and not legal advice.*
 
+## Nightwire implementation notes
+
+Nightwire keeps the official Suno frame alive throughout a cue rather than relying on the unofficial CDN MP4. A provider-scoped observer in an isolated desktop webview reports actual media play, pause, duration and ended; no standard cross-origin DOM access is assumed. On natural completion detach the old frame before advancing. This also avoids treating a short cover animation as a recording.
+
+For a host that can legitimately observe its media element, the following portable cue guard applies to other HTML media providers too:
+
+~~~js
+function observeCue(media, isCurrent, onEnded) {
+  let played = false, finished = false
+  const play = () => { if (isCurrent()) played = true }
+  const end = () => {
+    if (!isCurrent() || !played || finished) return
+    finished = true
+    onEnded()
+  }
+  media.addEventListener('playing', play)
+  media.addEventListener('ended', end)
+  return () => {
+    media.removeEventListener('playing', play)
+    media.removeEventListener('ended', end)
+  }
+}
+~~~
+
+In a normal web parent, use a supported message/API bridge instead. Never disable same-origin restrictions. Keep creator credit and original song link available; treat lyrics as optional published metadata.
+
 ## Verification & Changelog
 
 - **2026-12-30:** Extracted from `fm-playlist` (official iframe embed + oEmbed endpoint, short-link redirect handling, HTTP 403 fallback behavior for cover/remix uploads, and `og:video` 10s loop warning).
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

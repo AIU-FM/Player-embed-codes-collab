@@ -122,6 +122,14 @@ If the verified song has no structured lyrics, look only at visible `.lyrics-wra
 
 [Mureka's terms](https://www.mureka.ai/terms) restrict framing or linking to service material. Treat page parsing, artwork/lyrics display, and direct playback as permission-dependent. The example URLs test recognition only. Keep media credentials, private share URLs, and personal information out of playlists.
 
+## Nightwire implementation notes
+
+Nightwire's working desktop fallback is the canonical /song-detail/ page in a dedicated webview, or authorized progressive media when available. Preserve regional .ai/.cn host validation and exact track identity in the metadata parser; display publisher-supplied artwork and lyrics independently of transport. Native media ended drives progression.
+
+A popup was observed during host live testing. Treat a visible optional dialog's distinct Close, Dismiss, Not now or Later button as dismissible (bounded attempts). Do not conflate a mandatory consent, account, privacy or CAPTCHA prompt with a promotional popup; leave it visible for the user. Do not click Accept, Agree, Continue or Login automatically. If media is already playing or starting, do not dispatch another toggle. This is a desktop page-player strategy, not evidence that a new cross-origin iframe route works.
+
 ## Verification & Changelog
 
 - **2026-12-30** — Combined PR #2 (authorized record matching, numeric canonical ID & share-key correlation, synthetic tests) and PR #3 (server-resolved `track-card` metadata/lyrics example and desktop webview playback sequence). Offline checks only; live preview disabled.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

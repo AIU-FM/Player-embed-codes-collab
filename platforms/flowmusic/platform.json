@@ -96,7 +96,8 @@
       "gotchas": [
         "The public song page advertises this endpoint as twitter:player. The URL pattern alone cannot determine visibility.",
         "Use the song UUID, not the asset ID from an artwork, video or audio URL.",
-        "A private or removed song can still match the URL pattern. Offer the song page as a fallback."
+        "A private or removed song can still match the URL pattern. Offer the song page as a fallback.",
+        "A blind second play-toggle click can pause this SPA just after startup. Prefer a single verified Play interaction over directly starting the media element, and respect pending/playing state."
       ]
     }
   ]

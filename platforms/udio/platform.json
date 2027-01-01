@@ -145,7 +145,8 @@
         "summary": "Parsing public page state may be restricted by provider terms. Check permission for artwork and lyrics. No audio redistribution is implied."
       },
       "gotchas": [
-        "The separate card reads public song metadata. Loading a cross-origin player does not expose its playback state."
+        "The separate card reads public song metadata. Loading a cross-origin player does not expose its playback state.",
+        "Nightwire uses the provider embed in an isolated native webview; actual media ended is available there, but the regular cross-origin iframe parent cannot inspect its media DOM."
       ]
     }
   ]

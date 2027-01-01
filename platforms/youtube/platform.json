@@ -112,7 +112,8 @@
         "Prefer www.youtube-nocookie.com/embed/{id} (Privacy-Enhanced Mode) to avoid setting tracking cookies before the user presses play.",
         "Style the iframe with aspect-ratio: 16 / 9; width: 100%; height: auto for responsive widescreen playback.",
         "Uploaders can disable embedding per video, causing the iframe to display \"Video unavailable — Watch on YouTube\".",
-        "Official oEmbed metadata endpoint: https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D{id}&format=json."
+        "Official oEmbed metadata endpoint: https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D{id}&format=json.",
+        "Use the official IFrame Player API's ENDED event for the current video, not a duration timer; embedding restrictions on individual videos must be respected."
       ]
     }
   ]

@@ -31,6 +31,27 @@ Allow `https://www.flowmusic.app` in `frame-src`. Avoid constructing audio URLs 
 
 Keep the creator credit and the player’s link to Flow Music visible. Use public songs with appropriate permissions. See the [Flow Music terms overview](https://www.flowmusic.app/pricing) and [Google Terms of Service](https://policies.google.com/terms). Check broadcast rights separately.
 
+## Nightwire implementation notes
+
+Nightwire uses the provider's /embed/{id} top-level in an isolated desktop webview. Flow's SPA can pause a bare media.play() call because its own player state has not changed. The observed start-then-pause regression came from double dispatch during asynchronous startup. Match a genuine Play control, exclude Pause/Playing (including two-bar SVG icons), and allow only one verified UI activation per start. Recheck immediately before the native trusted click. Respect explicit manual pause.
+
+~~~js
+function makeStartGate() {
+  let pending = false
+  return async function start({ playingOrPending, userPaused, activate }) {
+    if (pending || userPaused() || playingOrPending()) return
+    pending = true
+    try {
+      if (!userPaused() && !playingOrPending()) await activate()
+    } finally { pending = false }
+  }
+}
+~~~
+
+The activation operation must itself await settlement or report pending until actual playback; do not retry a toggle while pending. Apply the same guard when an audio route is starting. Track off-DOM Audio instances only inside authorized native/same-origin contexts. Separate public song metadata (title, artist, cover, lyrics where supplied) from embed transport; natural media ended completes the cue. Ordinary browser or other webview logins are not guaranteed to share sessions. The final host retest reported playback working; this is not a guarantee of standard cross-origin iframe autoplay.
+
 ## Verification & Changelog
 
 - **2026-12-30** — Matched the public page’s player metadata to the generated iframe URL. The local catalog preview showed the expected title, creator and play control in Chrome. Audio playback and automatic queue advancement remain untested.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

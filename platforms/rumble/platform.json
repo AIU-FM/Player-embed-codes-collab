@@ -172,7 +172,8 @@
       },
       "gotchas": [
         "A successful page load does not guarantee playback permission. Keep the original watch link available.",
-        "A custom publisher embed may require its assigned pub value. This template is for the standard player."
+        "A custom publisher embed may require its assigned pub value. This template is for the standard player.",
+        "Use oEmbed to discover the actual official embed ID for watch links. Wait for content playback readiness and distinguish advertising from the selected video's natural end; no documented guest embed option guarantees ad-free playback."
       ]
     }
   ]

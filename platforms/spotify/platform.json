@@ -97,7 +97,8 @@
         "Short share links on spotify.link do not include the entity type or ID and require server-side HTTP redirect resolution before embedding.",
         "Recommended height is 152px (compact track) to 232px (standard track) or 352px (albums/playlists).",
         "Include encrypted-media in the iframe allow attribute; visitors not logged into Spotify hear 30-second previews.",
-        "Official oEmbed endpoint (https://open.spotify.com/oembed?url=...) returns title and embed HTML, but does not return artist name as a separate JSON field."
+        "Official oEmbed endpoint (https://open.spotify.com/oembed?url=...) returns title and embed HTML, but does not return artist name as a separate JSON field.",
+        "Guest embeds may play only a 14–30 second preview. There is no separate reliable finish event; guard completion inference using actual playback updates, not song metadata duration or an arbitrary timeout."
       ]
     }
   ]

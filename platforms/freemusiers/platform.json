@@ -100,7 +100,8 @@
         "Use a minimum height of 200px (260px recommended) for layout=visualizer.",
         "Append &autoplay=1 only when user interaction triggered playback; strip autoplay=1 on initial passive render.",
         "The embed iframe posts window.postMessage events with { source: \"freemusiers-embed\", event: \"play\" | \"pause\" | \"ended\", currentTime, duration } for playlist auto-advance and state sync.",
-        "Official oEmbed metadata is available at https://freemusiers.com/api/oembed?url=<encoded>&format=json (with fallback JSON endpoint https://freemusiers.fm/api/track/<id>)."
+        "Official oEmbed metadata is available at https://freemusiers.com/api/oembed?url=<encoded>&format=json (with fallback JSON endpoint https://freemusiers.fm/api/track/<id>).",
+        "The embed emits object messages with source=freemusiers-embed and trackId; accept ended only for the current frame, origin and track. Metadata uses /api/tracks/{id} (plural)."
       ]
     }
   ]

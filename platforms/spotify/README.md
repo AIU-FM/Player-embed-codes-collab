@@ -46,6 +46,28 @@ Spotify provides official embed players for tracks, albums, playlists, artists, 
 - Do not modify, overlay, or hide Spotify branding/attribution inside the embed.
 - *Reminder: This documentation is community-maintained technical guidance and not legal advice.*
 
+## Nightwire implementation notes
+
+The tested official embed remains preview-only. Logging in in a separate host browser did not unlock full playback. Separate native webview profiles, cookie partitioning and account/DRM requirements matter. A Premium Web Playback SDK integration is a separate, unverified project requiring the supported OAuth/account path and appropriate usage rights. Do not circumvent DRM or promise full-track playback.
+
+Use the iframe API's playback_update position/duration (milliseconds) and paused/buffering flags. A provider preview may reset to zero, stop near its end, pin slightly below duration, report a changed duration, or stop sending updates entirely. Nightwire tracks the last genuine forward-playing sample and preserves late-tail evidence during brief buffering. It polls at 500 ms; a silent-tail inference requires prior real progress, no user pause/seek/diversion/buffering, a last playing sample in the final bounded tail, at least 2.5 s silence and projected time >= duration+2 s. Repeated unchanged near-end ticks use a separate last-advance clock (2 s). Full-song metadata must never be used as a countdown for a short preview. Emit exactly once, label preview explicitly, and keep manual advance available if evidence is ambiguous.
+
+~~~js
+function silentEnd(s, now) {
+  if (!s.progressed || !s.playing || s.buffering || s.userPaused ||
+      s.diverted || s.seeking || s.finished) return false
+  const d = s.actualDuration, p = s.lastPosition
+  if (!Number.isFinite(d) || d < 2 || !Number.isFinite(p)) return false
+  const tail = Math.min(6, Math.max(3, d * 0.25))
+  const elapsed = (now - s.lastPlayingAt) / 1000
+  return p >= d - tail && elapsed >= 2.5 && p + elapsed >= d + 2
+}
+~~~
+
+This is only the silent-end branch, not the complete state machine. The local fixture suite also covers reset, pinned near-end, pause, buffer, seek, stale messages and duplicate completion. The owner initially reported non-advancement; the final pass reported all except Souxes lyrics passing, but not every provider was tested through natural end. Do not promote to verified full playback. The oEmbed response supplies title and thumbnail; artist may need verified public page metadata.
+
 ## Verification & Changelog
 
 - **2026-12-30:** Extracted from `fm-playlist` (official iframe embed, `/intl-*` locale stripping, `spotify.link` redirect note, and oEmbed metadata caveat).
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

@@ -126,7 +126,8 @@
         "summary": "Parsing public page state may be restricted by provider terms. Check permission for artwork and lyrics. No audio redistribution is implied."
       },
       "gotchas": [
-        "Only use the record matching the share ID. Skip locked lyrics and ignore the duration of the animated cover."
+        "Only use the record matching the share ID. Skip locked lyrics and ignore the duration of the animated cover.",
+        "The tested Nightwire route is a canonical native track page, not proof of the guessed /embed/tracks/ iframe. Ready media can play directly; lazy player controls need a single bounded start attempt."
       ]
     }
   ]

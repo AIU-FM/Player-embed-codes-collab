@@ -70,6 +70,21 @@ Accept `/tracks/<id>` and `/embed/tracks/<id>` on elevenmusic.io. Use the case-s
 
 Confirm permission for framing and separate metadata display. Respect lyric locks and attribution. Do not relay streams or publish temporary asset links.
 
+## Nightwire implementation notes
+
+The earlier iframe candidate is not the path validated in Nightwire. Use a dedicated native webview on the canonical /tracks/ share page or authorized progressive media if available. Preserve the existing exact published-share-ID record parser for artwork, artist and timed words. For the page player, a ready media element can start directly; lazy players may require one genuine play-control interaction. Unrelated Like, Lyrics, Loop and tab toggles can have aria-pressed=true or loading state and must not be mistaken for playback.
+
+~~~js
+async function startReadyMedia(media, isCurrent, playPending) {
+  if (!isCurrent() || playPending() || !media.paused || media.ended) return
+  if (media.readyState >= 2) await media.play()
+}
+~~~
+
+If this rejects because of autoplay policy, offer a real user gesture or a supported native control; never repeatedly click a toggle. Only inspect DOM within authorized same-origin/native context. Match a genuine playback control before treating a pressed/loading state as pause. An actual media ended event completes the current cue. The host saw hidden autoplay regress, then pass after these corrections; the speculative iframe is still experimental.
+
 ## Verification & Changelog
 
 - 2026-12-30 - Documented the candidate route and offline record matching. Live framing and playback unverified. Preview disabled.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

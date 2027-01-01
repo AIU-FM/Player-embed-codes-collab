@@ -84,6 +84,24 @@ The API can access unlisted songs. The public queue example deliberately rejects
 
 Review [Mozart API terms](https://mozartai.com/api-terms) and [website terms](https://mozartai.com/terms-of-service). The website restricts automated extraction. API access does not grant rights to rebroadcast someone else’s work. Confirm the artist’s authorization separately.
 
+## Nightwire implementation notes
+
+The previous official scoped API workflow remains an option for authorized recordings; do not conflate it with Nightwire's alternative. Nightwire reads permitted public song metadata before hydration, since the record may disappear from the rendered DOM, then selects only the matching recording and approved source. When authorized progressive playback is unavailable, use the canonical page in a native webview, not a cross-origin share-page iframe. This route is unofficial; the existing legal warnings remain in force. No API credential is required for the public page path, and none is included.
+
+The host found a track that ended before the page's reported duration; it advanced correctly. Parse durationSeconds only as a metadata fallback. Subscribe to loadedmetadata and durationchange, prefer finite actual media duration over the record, and correct progress/duration on actual ended (rather than waiting for a mismatched estimate).
+
+~~~js
+function durationFor(media, metadataSeconds) {
+  return Number.isFinite(media.duration) && media.duration > 0
+    ? media.duration
+    : Number.isFinite(metadataSeconds) && metadataSeconds > 0 ? metadataSeconds : null
+}
+~~~
+
+The [Treblo transport example](../treblo/README.md#nightwire-implementation-notes) handles metadata updates. No stream downloading or live provider request is required to test this behavior.
+
 ## Verification & Changelog
 
 - **2026-12-30** — Checked both public ID formats and framing headers. Compared requests and fields against the provider documentation. Exercised the example with mock API responses. No API key was used, no recording was downloaded and playback remains unverified.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.
