@@ -44,6 +44,16 @@ Fetch JSON server-side with a timeout and response size limit. Check for `provid
 
 Follow the [Mixcloud Terms of Use](https://www.mixcloud.com/terms/). Keep the official widget and respect Mixcloud’s playback restrictions. Confirm separate rights for any rebroadcast.
 
+## Nightwire implementation notes
+
+Use the official widget JS API and keep the full show key (/user/slug/) as cue identity. The widget reports play/pause/progress/buffering/ended; advance only on ended for the identified show after playback. Unlike SoundCloud, progression values are seconds. Check whether volume is supported before calling it.
+
+The corresponding wire protocol exchanges JSON messages: the parent sends {type:"getApi"}; the widget responds with mixcloud:"playerWidget", type:"api" and advertised methods. Calls use {type:"method",data:{methodId,methodName,args}}; match the getCurrentKey methodResponse by methodId. Accept events only from the current widget window and exact player-widget.mixcloud.com origin. Prefer the official SDK rather than copying an undocumented transport contract.
+
+Mixcloud oEmbed supplies title, author and thumbnail. Verify the feed in the returned iframe address against the selected show; do not inject its HTML. Lyrics are not assumed. Nightwire's clean track card and widget control are independent; normal browser embedding requirements remain applicable.
+
 ## Verification & Changelog
 
 - **2026-12-30** — The official Mixcloud podcast example returned a rich oEmbed response. The local catalog preview loaded the episode title, station, duration and play control in Chrome. Audio and Widget API events remain untested.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

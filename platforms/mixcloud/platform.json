@@ -95,7 +95,8 @@
       },
       "gotchas": [
         "A feed key includes both the username and show slug. A playlist, profile or post needs a different handler.",
-        "Keep the iframe visible. Use the optional Widget API for playback events."
+        "Keep the iframe visible. Use the optional Widget API for playback events.",
+        "Widget progress reports seconds; verify getCurrentKey against the requested show before accepting ended. setVolume is optional and should be called only when supported."
       ]
     },
     {

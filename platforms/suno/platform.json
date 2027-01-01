@@ -107,7 +107,8 @@
         "Short share links (suno.com/s/<code> and suno.com/c/<code>) redirect to /song/<uuid> and require server-side HTTP redirect resolution before constructing the embed URL.",
         "Works reliably for cover/remix upload tracks where unofficial direct CDN MP4 links return HTTP 403.",
         "Strip any autoplay=1 query parameter if you want to prevent automatic playback on load.",
-        "Metadata can be fetched via Suno's oEmbed endpoint at https://studio-api-prod.suno.com/api/oembed?url=<encoded-song-url>."
+        "Metadata can be fetched via Suno's oEmbed endpoint at https://studio-api-prod.suno.com/api/oembed?url=<encoded-song-url>.",
+        "Nightwire uses the official embed plus a desktop media observer for completion; do not equate iframe load, a cover loop, or metadata duration with actual playback end."
       ]
     },
     {

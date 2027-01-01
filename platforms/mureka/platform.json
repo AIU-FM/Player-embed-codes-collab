@@ -155,7 +155,8 @@
       },
       "gotchas": [
         "Metadata only in a browser. Desktop hosts run the provider page in a separate webview to play audio.",
-        "Never feed the song page or a guessed og:audio value directly into an audio element."
+        "Never feed the song page or a guessed og:audio value directly into an audio element.",
+        "A dismissible promotional popup can obstruct autoplay. Only close an unambiguous optional dialog; mandatory consent, sign-in or CAPTCHA must stop for human action."
       ]
     }
   ]

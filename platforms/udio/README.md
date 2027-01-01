@@ -122,7 +122,15 @@ function observeSong(media, isCurrent, report) {
 - Verify current embed and redistribution rules in Udio's Terms of Service (`https://www.udio.com/terms-of-service`).
 - *Reminder: This documentation is community-maintained technical guidance and not legal advice.*
 
+## Nightwire implementation notes
+
+Nightwire builds the embed from the case-sensitive selected song ID and plays it in an isolated desktop webview. It does not require the provider page to be part of the visible stage. The existing track-card decoder supplies public title, artist, cover and lyrics separately: preserve exact identity and reject recommendations as metadata sources. Use provider-declared artwork, not a guessed CDN path.
+
+An isolated native host can observe the selected media element's playback lifecycle and end, as in the [Suno cue guard](../suno/README.md#nightwire-implementation-notes). A normal browser must use supported iframe controls/events or retain manual advancement; it cannot read cross-origin DOM. Keep the standard Udio embed available and do not claim an official completion API has been verified.
+
 ## Verification & Changelog
 
 - **2026-12-30:** Extracted URL pattern and embed template from `fm-playlist`; marked `experimental` pending live public track verification.
 - **2026-12-30** - Added a public example, stricter route matching, offline card and desktop state examples. Live playback remains unverified.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

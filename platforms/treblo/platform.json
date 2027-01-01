@@ -114,7 +114,8 @@
         "Both share domains (treblo.com and sonauto.ai) can name the same song. Normalize before checking for duplicates.",
         "A public song UUID does not establish ownership of a generation task. Use a known task mapping only.",
         "Resolve the track at cue time and filter conservatively: a cover video or HLS manifest is not a progressive audio file.",
-        "Stop on an HTTP 403/challenge or missing permission. Request an approved file if no single recording is available."
+        "Stop on an HTTP 403/challenge or missing permission. Request an approved file if no single recording is available.",
+        "Track identity and actual media duration govern transport; artwork animations and lyrics timing are not completion signals. A permitted native song-page player is an alternative when a progressive source is unavailable."
       ]
     }
   ]

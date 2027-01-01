@@ -99,7 +99,8 @@
         "URL-encode the full track URL in the ?url= query parameter when building src programmatically (e.g., encodeURIComponent(trackUrl)) to handle special characters safely.",
         "Short mobile share links on on.soundcloud.com require server-side HTTP redirect resolution to get the canonical soundcloud.com/<artist>/<track> URL.",
         "Recommended height is 166px to 200px for single tracks and 300px to 450px for playlists (/sets/).",
-        "Private/secret share links (containing /s-<token>) are better embedded via the official oEmbed endpoint so the secret token is preserved accurately."
+        "Private/secret share links (containing /s-<token>) are better embedded via the official oEmbed endpoint so the secret token is preserved accurately.",
+        "Widget FINISH is reliable only for the identified current sound. The embed may use Web Audio with no inspectable audio element; use the Widget API rather than relying on DOM media polling."
       ]
     },
     {

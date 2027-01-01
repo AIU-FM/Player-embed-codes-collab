@@ -142,6 +142,29 @@ See the [Udio card example](../udio/README.md#displaying-the-track) for drawing 
 
 [Treblo's terms](https://treblo.com/tos) restrict unauthorized framing, linking, and automated access. Review the [API terms](https://treblo.com/api-terms) before using generation results. Confirm permissions for page parsing, direct playback, attribution, and artwork/lyrics display. Do not retry a blocked page through another host, cache signed media URLs, or relay audio.
 
+## Nightwire implementation notes
+
+The existing direct-audio reference is still useful where playback rights and provider terms allow it. Nightwire separates the track card from transport, plays the validated progressive recording via a normal media element, and uses the media's `ended` event, not an estimated duration, to complete the cue. A provider page player is an alternate integration where available; retain a manual path if neither works. Keep signed/temporary URLs out of public playlists and never derive a recording URL from an unrelated cover.
+
+~~~js
+function attachProgress(media, update) {
+  const report = () => update({
+    position: media.currentTime,
+    duration: Number.isFinite(media.duration) ? media.duration : null
+  })
+  for (const event of ['loadedmetadata', 'durationchange', 'timeupdate'])
+    media.addEventListener(event, report)
+  return () => {
+    for (const event of ['loadedmetadata', 'durationchange', 'timeupdate'])
+      media.removeEventListener(event, report)
+  }
+}
+~~~
+
+Use matched published metadata and plain-text lyrics (preserving line breaks). Treblo/Sonauto are one provider; preserve old host compatibility and revalidate redirects.
+
 ## Verification & Changelog
 
 - **2026-12-30** — Combined PR #2 (Sonauto HTTP 301 redirect check, authorized API task/export mapping, HTTP 403 observation) and PR #3 (bounded page reader resolver and host cue transport). Offline checks only; live preview disabled.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

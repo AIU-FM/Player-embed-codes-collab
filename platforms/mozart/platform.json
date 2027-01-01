@@ -168,7 +168,8 @@
       "gotchas": [
         "Never fall back to page extraction after an API permission denial. Prefer the official API.",
         "A short reference may differ from the canonical song ID. Preserve letter case.",
-        "Several audio references can belong to edits or source material. Never select the first URL on the page."
+        "Several audio references can belong to edits or source material. Never select the first URL on the page.",
+        "Nightwire's public song record and native fallback do not require Mozart API credentials; this is distinct from the official authorized download API. Prefer runtime media duration and actual ended over page duration."
       ]
     }
   ]

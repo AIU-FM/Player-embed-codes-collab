@@ -42,6 +42,14 @@ Allow `https://rumble.com` in `frame-src`. Apply a responsive 16:9 container for
 
 Use the player as supplied for public videos where embedding is enabled. Retain its branding, controls and attribution. Review [Rumble’s terms](https://rumble.com/s/terms) before using publisher or monetization features. Check broadcast permissions separately.
 
+## Nightwire implementation notes
+
+Public watch slugs are not necessarily the embed ID. From the provider's oEmbed JSON extract only the iframe address, validate the official HTTPS rumble.com /embed/ path (including permitted u...v... variants) and reconstruct the player rather than injecting returned HTML. Title, channel, thumbnail and duration come from oEmbed. Video is kept visible, unlike audio-only tracks.
+
+Nightwire found that the video's clock could start several seconds ahead of the host's audio path. In the native host wait for readiness before releasing content playback from zero; never use an arbitrary sleep to decide playback started. Pre-roll advertising is not the selected content: never treat an ad's ended event as a completed track, and use supported controls if present. No universally ad-free guest player was established. The host's later test confirmed startup synchronization; ad behavior varies by session. Use a genuine content ended signal and require prior content playback. Do not assume that merely hearing local speakers verifies the host's output. Preserve provider restrictions and access controls.
+
 ## Verification & Changelog
 
 - **2026-12-30** — Both forms of the watch URL returned the same player via oEmbed. The local catalog preview loaded the Ardentara video title in Chrome. The iframe remains experimental pending playback testing. The static preview uses the resolved player URL and skips the backend lookup.
+
+- **2027-01-01 ? Nightwire follow-up:** extracted from the 14-provider Stable implementation at b1abfc4, including prior focused synthetic lifecycle tests and host-reported live playback retests. Not a new live test of the catalog iframe or every natural end. Distinct desktop-only behavior is noted above; existing method verification dates and examples are unchanged.

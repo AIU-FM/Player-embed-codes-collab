@@ -101,7 +101,8 @@
       "gotchas": [
         "Recommended iframe height is 340px (minimum 220px) so artwork and tracklist controls do not clip.",
         "Release, show, and book URLs may include ?track=<itemId> or ?item=<itemId>; forward that value as ?item=<itemId> on the embed URL to pre-select the specific track/episode/chapter.",
-        "Souxes is a client-rendered SPA: fetching page HTML server-side returns the generic title \"Souxes — Stream Music, Podcasts & Audiobooks\" instead of per-track metadata."
+        "Souxes is a client-rendered SPA: fetching page HTML server-side returns the generic title \"Souxes — Stream Music, Podcasts & Audiobooks\" instead of per-track metadata.",
+        "Resolve release ?track= or ?item= to the selected item, not the first track. Use release artwork when selected track artwork is absent; timed LRC may arrive through a separate guest lyrics request after hydration."
       ]
     },
     {
