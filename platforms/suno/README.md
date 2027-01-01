@@ -50,6 +50,39 @@ Suno is an AI music generation platform hosting tracks across `suno.com` and leg
 - **Autoplay control:** Remove any `autoplay=1` query parameter when rendering the official iframe unless playback was explicitly initiated by the user.
 - **CSP headers:** Allow `https://suno.com` in `frame-src` (and `https://cdn1.suno.ai` in `media-src` only if using the unofficial MP4 fallback).
 
+### LP restart diagnosis and completion policy
+
+For Kai and TK: the host reports Suno restarting after natural completion in LP mode, while AP progression appears normal. The private player source is unavailable. Two hypotheses remain: provider repeat and host autoplay/recovery. Log cue generation, actual position, natural-end events, repeat state where accessible, and each host play request. A near-end reset without a host request suggests repeat but does not prove it; seeks can look similar.
+
+Disable repeat using supported controls before playback. For an accessible HTMLMediaElement, set loop=false before play. A cross-origin iframe parent cannot directly access that property. Do not invent an official Suno repeat API. If the embed exposes neither reliable completion nor repeat control, manual stop remains necessary.
+
+Use a persistent completion latch per queue appearance. LP stops transport and retains the track card; AP stops and advances once. Retire the transport and cancel pending starts before releasing the cue. Explicit replay creates a new generation.
+
+```js
+function policy(mode, stop, advance) {
+  let generation = 0, state = 'idle'
+  return {
+    cue() { state = 'ready'; return ++generation },
+    start(id) {
+      if (id !== generation || state !== 'ready') return false
+      state = 'starting'; return true
+    },
+    playing(id) {
+      if (id === generation && state === 'starting') state = 'playing'
+    },
+    ended(id) {
+      if (id !== generation || state !== 'playing') return false
+      state = 'finished'
+      stop(id)
+      if (id === generation && mode === 'AP') advance(id)
+      return true
+    }
+  }
+}
+```
+
+Bind ended only to an authoritative natural-end signal for the selected recording. Stop must retire the old player synchronously and cancel pending autoplay retries; asynchronous cleanup must not touch a newer cue. Do not infer completion from arbitrary seeks or metadata duration. Keep the latch across UI renders. This reference is adapted from Nightwire's cue lifecycle approach, not a verified patch against AIU's private implementation.
+
 ## Legal & Terms of Service Notes
 
 - **Official iframe:** Uses Suno's intended embed widget. Subject to Suno's Terms of Service (`https://suno.com/terms`) and individual track copyright/licensing terms.
