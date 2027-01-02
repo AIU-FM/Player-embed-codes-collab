@@ -1,0 +1,151 @@
+{
+  "$schema": "../../schemas/platform.schema.json",
+  "slug": "bandcamp",
+  "name": "Bandcamp",
+  "homepage": "https://bandcamp.com",
+  "category": "audio-hosting",
+  "domains": [
+    "bandcamp.com",
+    "bcbits.com"
+  ],
+  "methods": [
+    {
+      "id": "official-embedded-player",
+      "label": "Official single-track EmbeddedPlayer iframe",
+      "support": "official",
+      "status": "working",
+      "lastVerified": "2027-01-01",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "iframe",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://bandcamp\\.com/EmbeddedPlayer/(?<path>(?:album=[1-9][0-9]{0,19}/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=[1-9][0-9]{0,19}/transparent=true/|track=[1-9][0-9]{0,19}/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/))$",
+          "notes": "Canonicalized single-track form; see README for share snippets and other segment orders."
+        }
+      ],
+      "embed": {
+        "srcTemplate": "https://bandcamp.com/EmbeddedPlayer/{path}",
+        "htmlTemplate": "<iframe src=\"https://bandcamp.com/EmbeddedPlayer/{path}\" width=\"350\" height=\"470\" style=\"border:0;max-width:100%\" loading=\"lazy\" allow=\"autoplay\" referrerpolicy=\"strict-origin-when-cross-origin\" title=\"Bandcamp player\"></iframe>",
+        "defaultWidth": "350",
+        "defaultHeight": "470",
+        "iframeAllow": [
+          "autoplay"
+        ],
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "requiresServer": false
+      },
+      "csp": {
+        "frameSrc": [
+          "https://bandcamp.com"
+        ],
+        "imgSrc": [
+          "https://*.bcbits.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://bandcamp.com/EmbeddedPlayer/album=2039997761/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=2538618429/transparent=true/",
+            "expectedParams": {
+              "path": "album=2039997761/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=2538618429/transparent=true/"
+            },
+            "expectedEmbedSrc": "https://bandcamp.com/EmbeddedPlayer/album=2039997761/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=2538618429/transparent=true/",
+            "label": "Owner-supplied public Bandcamp Share/Embed example",
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://bandcamp.com/EmbeddedPlayer/album=2039997761/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/",
+            "reason": "Collection only; no selected track."
+          },
+          {
+            "url": "https://bandcamp.com.evil.example/EmbeddedPlayer/album=2039997761/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=2538618429/transparent=true/",
+            "reason": "Spoofed host."
+          },
+          {
+            "url": "https://bandcamp.com/EmbeddedPlayer/album=2039997761/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/track=2538618429/transparent=true/?track=2",
+            "reason": "Unexpected query string."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "low",
+        "summary": "Artist-facing official Share/Embed iframe; preserve the player attribution and provider restrictions. Public availability does not grant separate broadcast rights.",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "An album-scoped track iframe can start the next album track when the selected track ends even when tracklist=false.",
+        "Autoplay permission is not a guarantee; Bandcamp may require user interaction. Ordinary cross-origin parent pages cannot inspect the iframe DOM.",
+        "Album-only URLs lack a selected track ID and must not silently play track one."
+      ]
+    },
+    {
+      "id": "unofficial-track-page-resolution",
+      "label": "Public track page metadata and official iframe resolution",
+      "support": "unofficial",
+      "status": "experimental",
+      "lastVerified": "2027-01-01",
+      "entityTypes": [
+        "track"
+      ],
+      "mechanism": "api-proxy",
+      "renderableInPreview": false,
+      "urlPatterns": [
+        {
+          "regex": "^https://(?<artist>[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\\.bandcamp\\.com/track/(?<slug>[a-z0-9][a-z0-9_-]{0,199})/?(?:[?#].*)?$",
+          "flags": "i",
+          "notes": "Artist track page, not a collection or arbitrary custom domain."
+        }
+      ],
+      "embed": {
+        "htmlTemplate": "<iframe title=\"Bandcamp player\" width=\"350\" height=\"470\" loading=\"lazy\" allow=\"autoplay\" referrerpolicy=\"strict-origin-when-cross-origin\"></iframe>",
+        "requiresServer": true
+      },
+      "csp": {
+        "frameSrc": [
+          "https://bandcamp.com"
+        ],
+        "imgSrc": [
+          "https://*.bcbits.com"
+        ]
+      },
+      "examples": {
+        "valid": [
+          {
+            "url": "https://carbonbasedlifeforms.bandcamp.com/track/interloper",
+            "expectedParams": {
+              "artist": "carbonbasedlifeforms",
+              "slug": "interloper"
+            },
+            "label": "Owner-provided track-page fixture; server resolution required",
+            "livePreview": false
+          }
+        ],
+        "invalid": [
+          {
+            "url": "https://carbonbasedlifeforms.bandcamp.com/album/interloper",
+            "reason": "Album link does not identify one track."
+          },
+          {
+            "url": "https://carbonbasedlifeforms.bandcamp.com.evil.example/track/interloper",
+            "reason": "Spoofed artist host."
+          }
+        ]
+      },
+      "legal": {
+        "risk": "medium",
+        "summary": "Parsing public HTML is not a documented embed API; markup, rate limits, platform terms and artist permissions may change. Use documented Share/Embed where possible; do not bypass login, access restrictions or extract audio CDN streams.",
+        "requiresAttribution": true
+      },
+      "gotchas": [
+        "A track slug is not the numeric track ID. Resolve and corroborate IDs from public page metadata; do not guess.",
+        "Select the exact track ID or slug in album metadata; reject conflicts or missing tracks.",
+        "If the page is unavailable, report it; if the official embed cannot be resolved, offer a manual page fallback."
+      ]
+    }
+  ]
+}
